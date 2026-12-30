@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#06655e">
+  <meta name="description" content="旧上瀬谷通信施設と花博の会場周辺を、空中写真と衛星画像で見比べる非公式の今昔マップです。">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" type="image/svg+xml" href="/src/mark.svg">
+  <title>上瀬谷 今昔マップ ｜ 横浜</title>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-2-2-5-2.5-10-2v15c5-.6 8-.3 10 1.5 2-1.8 5-2.1 10-1.5V4c-5-.5-8 0-10 2Zm0 0v14"/></symbol>
+    <symbol id="gps" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></symbol>
+    <symbol id="tuning" viewBox="0 0 24 24"><path d="M2 7h4m6 0h10M2 17h10m6 0h4"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M19.5 10c0 5-7.5 12-7.5 12S4.5 15 4.5 10a7.5 7.5 0 0 1 15 0Z"/><circle cx="12" cy="9.8" r="2.6"/></symbol>
+  </svg>
+  <header class="bar">
+    <img src="/src/mark.svg" width="36" height="36" alt="">
+    <h1>上瀬谷 今昔マップ</h1>
+    <span class="badge">非公式</span>
+    <section id="selection" aria-label="見どころと解説">
+      <label class="place-picker">
+        <svg><use href="#pin"/></svg>
+        <select id="place" aria-label="見どころ"></select>
+        <svg class="arrow"><use href="#down"/></svg>
+      </label>
+      <button id="story-open" aria-controls="story" aria-expanded="false">
+        <svg><use href="#book"/></svg><span id="story-hint">上瀬谷の歴史</span><span class="short-story" aria-hidden="true">解説</span><svg class="story-caret"><use href="#down"/></svg>
+      </button>
+      <output id="coords" hidden></output>
+    </section>
+    <nav aria-label="地図の設定・出典・現在地">
+      <button id="settings-open" aria-label="設定" aria-expanded="false" aria-controls="settings"><svg><use href="#tuning"/></svg><span>設定</span></button>
+      <button id="info-open" aria-label="出典・使い方" aria-haspopup="dialog"><svg><use href="#info"/></svg><span>出典<span class="wide">・使い方</span></span></button>
+      <button id="locate" class="primary" aria-label="現在地"><svg><use href="#gps"/></svg><span>現在地</span></button>
+    </nav>
+  </header>
+  <main id="stage" data-mode="sync" aria-label="上瀬谷周辺の写真比較">
+    <div class="map" id="after-map"></div>
+    <div class="map" id="before-map"></div>
+    <div class="plane" id="before-plane">
+      <div class="markers" id="before-markers" aria-label="1枚目の見どころ"></div>
+      <div class="location" id="before-location" hidden><div></div></div>
+      <div class="target" id="before-target" aria-hidden="true"></div>
+    </div>
+    <div class="plane" id="after-plane">
+      <div class="markers" id="markers" aria-label="地図上の見どころ"></div>
+      <div class="location" id="location" hidden><div></div></div>
+      <div class="target" id="target" aria-hidden="true"></div>
+    </div>
+    <div id="divider" aria-hidden="true" hidden></div>
+    <div id="grip" hidden>
+      <input type="range" aria-label="左右の境界を動かす" min="0" max="100" value="54" id="split">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 11l-5 5 5 5m10-10 5 5-5 5M16 7v18"/></svg>
+    </div>
+
+    <div id="years" class="years">
+      <label id="before-label"><span><span id="before-side">左</span><span id="before-kind"></span></span>
+        <select id="before" aria-label="左の撮影時期"></select><svg class="arrow"><use href="#down"/></svg>
+      </label>
+      <label id="after-label"><span><span id="after-side">右</span><span id="after-kind"></span></span>
+        <select id="after" aria-label="右の撮影時期"></select><svg class="arrow"><use href="#down"/></svg>
+      </label>
+    </div>
+    <section id="story" class="panel detail" aria-labelledby="story-title" hidden>
+      <div class="detail-title"><h2 id="story-title">上瀬谷全体</h2><button aria-label="解説を閉じる" id="story-close"><svg><use href="#close"/></svg></button></div>
+      <p id="story-text"></p>
+      <a id="story-source" target="_blank" rel="noopener noreferrer"></a>
+      <a id="progress-photo" target="_blank" rel="noopener noreferrer">2026年11月の会場空撮を見る ↗</a>
+      <a id="story-more" target="_blank" rel="noopener noreferrer">博覧会協会｜開催概要 ↗</a>
+    </section>
+    <section id="settings" class="panel detail" aria-labelledby="settings-title" hidden>
+      <div class="detail-title"><h2 id="settings-title">地図の設定</h2><button aria-label="設定を閉じる" id="settings-close"><svg><use href="#close"/></svg></button></div>
+      <label><input type="checkbox" id="pins" checked>見どころの名前</label>
+      <label><input type="checkbox" id="show-target" checked>中央の確認点<span class="dot"></span></label>
+      <label><input type="checkbox" id="pale">淡色地図を重ねる</label>
+      <div id="pale-options" hidden>
+        <label>合成方法<select id="blend"><option value="multiply">乗算</option><option value="normal">通常</option></select></label>
+        <label id="opacity-wrap">濃さ<input type="range" id="opacity" min="10" max="100" value="75" step="5"><output id="amount" for="opacity">75%</output></label>
+      </div>
+      <p>国土地理院の最適化ベクトルタイルから道路・建物・地名などを描きます。写真とは時期が異なります。</p>
+    </section>
+    <div id="zoom" class="panel" role="group" aria-label="拡大と縮小">
+      <button id="zoom-in" aria-label="拡大" title="拡大"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+      <button id="zoom-out" aria-label="縮小" title="縮小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      <button id="home" aria-label="全体に戻る" title="全体に戻る"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></svg></button>
+    </div>
+    <div id="modes" class="panel" role="group" aria-label="比較方法">
+      <button data-mode="before" aria-pressed="false">左だけ</button>
+      <button data-mode="sync" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="8" height="16" rx="1.5"/><rect x="14" y="4" width="8" height="16" rx="1.5"/></svg>同期2画面</button>
+      <button data-mode="compare" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 2v20M8 5H3v14h5m8-14h5v14h-5"/></svg>スワイプ</button>
+      <button data-mode="after" aria-pressed="false">右だけ</button>
+    </div>
+    <div id="messages">
+      <div id="notice" hidden><span role="status" id="notice-text"></span><button id="dismiss" aria-label="通知を閉じる"><svg><use href="#close"/></svg></button></div>
+      <div id="failure" hidden><span role="status" id="error-text"></span><button id="retry">再読込</button></div>
+    </div>
+    <div id="fine-print">
+      <span id="scale"></span>
+      <div id="credits"><a id="gsi" target="_blank" rel="noopener noreferrer">地理院タイル</a><a id="optimal-credit" target="_blank" rel="noopener noreferrer" hidden>国土地理院最適化ベクトルタイル</a><span id="sat-credit"></span></div>
+    </div>
+    <div id="loading" role="status">写真を読み込んでいます</div>
+    <div id="fatal" hidden role="alert"><h2>地図を表示できません</h2><p>WebGL 2 に対応したブラウザで開いてください。出典や見どころは「出典」から確認できます。</p><button onclick="location.reload()">再読込</button></div>
+    <noscript>写真を比較するには JavaScript が必要です。</noscript>
+  </main>
+  <dialog id="about" aria-labelledby="about-title">
+    <div class="dialog-title"><h2 id="about-title">出典・使い方</h2><button id="info-close" aria-label="出典を閉じる" autofocus><svg><use href="#close"/></svg></button></div>
+    <div class="dialog-content">
+      <p>この地図は旧上瀬谷通信施設と周辺の変化をたどる非公式の地図です。現地の通行可否は示していません。<a id="venue" target="_blank" rel="noopener noreferrer">花博の公式会場図 ↗</a></p>
+      <p><a id="progress-detail" target="_blank" rel="noopener noreferrer">2026年11月24日の会場空撮を見る ↗</a>　博覧会協会の資料（PDF・110ページ以降）です。上空から斜めに撮影した写真で、建物の形や整備状況を確認できます。</p>
+      <h3>選択中の資料</h3>
+      <div id="details"></div>
+      <h3>同じ場所を比べる</h3>
+      <p>「同期2画面」では、どちらの地図を動かしてもオレンジの点が同じ場所を示します。縦長の画面では上下に並びます。日付を押して時期を選べます。同じ時期を指定すると写真を入れ替えます。</p>
+      <p>「スワイプ」では白い丸を左右に動かすと写真の境目だけが動きます。「設定」で淡色地図を重ねると、道路などを両方の写真に乗算で合成できます。地名は合成後に描きます。</p>
+      <p>建物の傾きや元写真の位置ずれがあり、境界や距離の測量には使えません。斜線は表示できない範囲です。衛星画像を大きく拡大しても細部は分かりません。細かい地物には2019年度の空中写真をお試しください。</p>
+      <p>キーボードでは Tab で操作を移し、比較線や地図は矢印キーで移動できます。Esc で開いた画面を閉じます。</p>
+      <h3>現在地とプライバシー</h3>
+      <p>「現在地」を押して許可すると1回だけ測位します。青い円は精度の目安です。測位結果を保存したり、URLに書き込んだりしません。表示範囲に応じたタイルの要求は国土地理院の配信先に届きます。淡色地図の表示時は地名を描くための文字も国土地理院のGitHub Pagesから取得します。</p>
+      <details><summary>見どころの資料</summary><div id="place-sources"></div></details>
+      <details><summary>データ・ソフトウェアの利用条件</summary>
+        <p id="sources"></p>
+        <a href="https://maplibre.org/" target="_blank" rel="noopener noreferrer">MapLibre GL JS ↗</a>
+        <pre id="license"></pre>
+      </details>
+    </div>
+  </dialog>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

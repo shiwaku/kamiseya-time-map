@@ -1,0 +1,13 @@
+{
+  "scene": "S2B_T54SUE_20261222T013301_L2A",
+  "date": "2026-12-22",
+  "pixelSize": 10,
+  "source": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-c1-l2a/items/S2B_T54SUE_20261222T013301_L2A",
+  "bounds": [
+    139.398136745,
+    35.441925403,
+    139.567853655,
+    35.534051935
+  ],
+  "credit": "Contains modified Copernicus Sentinel data 2026"
+}

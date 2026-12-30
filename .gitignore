@@ -1,11 +1,11 @@
-# 手元で検証する航空写真・資料
+# 公開用データとは分けて手元で確認する資料
 /data/raw/
 /data/work/
 
-# 開発環境と生成物
 node_modules/
 dist/
 .vite/
+test-results/
 .env
 .env.*
 !.env.example

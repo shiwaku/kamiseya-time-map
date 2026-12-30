@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>上瀬谷｜地理院タイルの収録確認</title>
+<style>
+body{margin:18px;color:#193b40;background:#f6f9f9;font:14px/1.5 system-ui,sans-serif}h1{font-size:20px;margin:0}a{color:#065f52}p{margin:6px 0}header{position:sticky;top:0;padding:8px;background:#fff;z-index:2}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px;margin-top:8px}article{background:#fff;padding:8px;border:1px solid #bcd1d0}section{display:flex}canvas{width:50%;height:auto;cursor:crosshair;background:repeating-linear-gradient(-45deg,#f5f6f6,#f5f6f6 5px,#d8e0e1 5px,#d8e0e1 10px)}article.empty canvas{display:none}article.empty{align-self:start}strong{display:block}button,select{font:inherit;padding:6px;margin:3px}output{display:block;font:14px monospace}#status{color:#075c50}article:fullscreen{display:grid;align-content:center}article:fullscreen section{max-width:140vh;margin:auto}
+</style>
+<header>
+<h1>上瀬谷｜空中写真の収録確認</h1>
+<p>出典 <a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル（国土地理院）</a>。隣接2枚を縮小して並べ、画素の不透明率を集計。0%は透明、欠はHTTP 404、未は取得失敗。画像の保存なし。</p>
+<label>範囲 <select id="view"><option value="14,14539,6462">広域 Z14 西・東</option><option value="15,29079,12924">北部 Z15</option><option value="15,29079,12925">南部 Z15</option><option value="17,116318,51699">中央 Z17</option></select></label>
+<button id="run">再確認</button><span id="status" role="status"></span>
+<output id="point">画像をクリックすると座標が表示されます。ダブルクリックで拡大できます。</output>
+</header>
+<main></main>
+<script>
+const get=id=>document.getElementById(id)
+const layers=['std','ort_USA10','ort_old10','gazo1','gazo2','gazo3','gazo4',...Array.from({length:20},(_,i)=>'nendophoto'+(2007+i)),'seamlessphoto']
+async function load(layer,z,x,y,canvas){
+  const ext=layer.startsWith('gazo')||layer==='seamlessphoto'?'jpg':'png'
+  const url='https://cyberjapandata.gsi.go.jp/xyz/'+[layer,z,x,y].join('/')+'.'+ext
+  try{
+    const res=await fetch(url,{signal:AbortSignal.timeout(8500)})
+    if (!res.ok) return res.status===404?'欠':String(res.status)
+    const img=await createImageBitmap(await res.blob())
+    const ctx=canvas.getContext('2d')
+    ctx.drawImage(img,0,0,256,256)
+    img.close()
+    const rgba=ctx.getImageData(0,0,256,256).data
+    let n=0
+    for(let i=3;i<rgba.length;i+=4)if(rgba[i])n++
+    canvas.onclick=e=>{
+      const box=canvas.getBoundingClientRect()
+      const lon=(x+(e.clientX-box.left)/box.width)*360/2**z-180
+      const lat=Math.atan(Math.sinh(Math.PI*(1-2*(y+(e.clientY-box.top)/box.height)/2**z)))*180/Math.PI
+      get('point').textContent=layer+'  '+lat.toFixed(6)+', '+lon.toFixed(6)+'   Z'+z+' / '+x+' / '+y
+    }
+    return Math.round(100*n/65536)+'%'
+  }catch{return '未'}
+}
+async function check(){
+  get('view').disabled=get('run').disabled=true
+  const [z,x,y]=get('view').value.split(',').map(Number)
+  const main=document.querySelector('main')
+  main.replaceChildren()
+  for(const layer of layers){
+    const block=document.createElement('article'), title=document.createElement('strong'), pair=document.createElement('section')
+    block.append(title,pair); main.append(block)
+    title.textContent=layer+' …'
+    get('status').textContent='確認中 '+layer
+    const values=await Promise.all([x,x+1].map(xx=>{
+      const c=document.createElement('canvas')
+      c.width=c.height=256
+      c.ondblclick=()=>document.fullscreenElement?document.exitFullscreen():block.requestFullscreen()
+      pair.append(c)
+      return load(layer,z,xx,y,c)
+    }))
+    title.textContent=layer+'  '+values.join(' / ')
+    if(!values.some(s=>parseInt(s)>0&&s.endsWith('%')))block.className='empty'
+  }
+  get('status').textContent='完了　Z'+z+' / '+x+'–'+(x+1)+' / '+y
+  get('view').disabled=get('run').disabled=false
+}
+get('run').onclick=get('view').onchange=check
+check()
+</script>
+</html>
