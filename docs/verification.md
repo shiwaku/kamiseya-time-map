@@ -29,7 +29,7 @@
 |---|---|---|
 | `npm.cmd run build` | TypeScriptの型検査、Vite配信版、単独HTMLの生成 | 成功 |
 | `npm.cmd test` | 撮影時期の交換、座標範囲、XYZの番号、縮尺、画面寸法、スタイル検証 | 8件合格 |
-| `npm.cmd run test:browser` | F01〜F08・F11。初回表示、同期・スワイプ、見どころ、位置情報、帰属、通信失敗、画面回転、PLATEAU-Ortho | 合格 |
+| `npm.cmd run test:browser` | F01〜F08・F11〜F12。初回表示、同期・スワイプ、見どころ、位置情報、帰属、通信失敗、画面回転、PLATEAU-Ortho、選択したラベルの位置、写真欄のタップ・クリック・キーボード操作 | 合格 |
 | `npm.cmd run test:vector` | F09・F10。Range読込、両面の合成、強度、配信エラー・再読込 | 合格 |
 | `npm.cmd run test:web` | Viteの開発版と静的配信版の両方をループバックで起動し、地図とベクトルを表示 | 合格 |
 

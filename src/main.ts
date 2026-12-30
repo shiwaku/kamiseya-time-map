@@ -35,6 +35,7 @@ function panel(id?: 'settings' | 'story') {
     el(key).hidden = key !== id
     el(key + '-open').setAttribute('aria-expanded', String(key === id))
   }
+  if (id === 'story') el('story').scrollTop = 0
 }
 
 function notice(message = '') {
@@ -92,6 +93,11 @@ function display(retry = false) {
 function selectPlace(index: number) {
   if (activePlace === index && place.value === String(index)) return
   activePlace = index
+  el('story').toggleAttribute('data-place', index > 0)
+  for (const side of sides) mapMarkers[side].forEach((button, i) => {
+    if (i + 1 === index) button.setAttribute('aria-current', 'location')
+    else button.removeAttribute('aria-current')
+  })
   place.value = String(index)
   el('story-open').hidden = index < 0
   el('coords').hidden = index >= 0
@@ -115,32 +121,52 @@ function selectPlace(index: number) {
 function positionMarkers() {
   if (!comparison || !input('pins').checked) return
   const { paneW, paneH, shiftX, shiftY, x, y } = metrics
+  const root = stage.getBoundingClientRect()
+  const showTarget = input('show-target').checked
   const occupied = ['years', 'zoom', 'modes', 'grip', 'settings', 'story', 'fine-print', 'messages',
     ...(mode === 'sync' ? ['before-label', 'after-label'] : [])]
     .map(id => el(id)).filter(node => !node.hidden && node.offsetHeight)
     .map(node => {
       const b = node.getBoundingClientRect()
-      const root = stage.getBoundingClientRect()
       return [b.x - root.x, b.y - root.y, b.width, b.height]
     })
   for (const side of sides) {
     if (side === 'before' && mode !== 'sync') continue
     const map = comparison.views[side].map
     const dx = side === 'after' ? shiftX : 0, dy = side === 'after' ? shiftY : 0
-    occupied.push([x + dx - 23, y + dy - 23, 46, 46])
-    for (const [i, button] of mapMarkers[side].entries()) {
-      const p = map.project(places[i + 1].point)
-      const width = button.offsetWidth || button.textContent!.length * 13 + 24
-      const left = p.x - width / 2, top = p.y - 38
-      const collide = occupied.some(([l, t, w, h]) =>
-        left + dx < l + w + 5 && left + dx + width + 5 > l && top + dy < t + h + 6 && top + dy + 41 > t)
-      const visible = !collide && left >= 5 && left + width <= paneW - 5 && top >= 6 && top <= paneH - 44
-      button.style.visibility = visible ? 'visible' : 'hidden'
-      if (visible) {
-        button.style.left = p.x + 'px'
-        button.style.top = (p.y - 6) + 'px'
-        occupied.push([left + dx, top + dy, width, 41])
+    // Give the selected place first choice of space, keeping its tip clear of the center dot.
+    const buttons = mapMarkers[side]
+    const current = buttons[activePlace - 1]
+    const ordered = current ? [current, ...buttons.filter(b => b !== current)] : buttons
+    for (const button of ordered) {
+      const selected = button === current
+      const p = map.project(places[buttons.indexOf(button) + 1].point)
+      const width = button.offsetWidth, height = button.offsetHeight
+      const gap = selected && showTarget ? 20 : 6
+      const shift = width / 2 - 12
+      const offsets = selected ? [0, -shift / 2, shift / 2, -shift, shift] : [0]
+      const candidates = offsets.map(offset => ({ offset, below: false }))
+      if (selected) candidates.push(...offsets.map(offset => ({ offset, below: true })))
+      let visible = false
+      for (const { offset, below } of candidates) {
+        const left = p.x + offset - width / 2
+        const anchor = p.y + (below ? gap : -gap)
+        const top = below ? anchor - 6 : anchor - height
+        const right = left + width, bottom = top + height + 6
+        if (left < 5 || right > paneW - 5 || top < 6 || bottom > paneH - 6) continue
+        const radius = selected ? 12 : 23
+        if (showTarget && left < x + radius && right > x - radius && top < y + radius && bottom > y - radius) continue
+        if (occupied.some(([l, t, w, h]) => left + dx < l + w + 5 && right + dx + 5 > l &&
+          top + dy < t + h + 5 && bottom + dy + 5 > t)) continue
+        button.style.left = (p.x + offset) + 'px'
+        button.style.top = anchor + 'px'
+        button.style.setProperty('--tip-x', -offset + 'px')
+        button.classList.toggle('below', below)
+        occupied.push([left + dx, top + dy, width, height + 6])
+        visible = true
+        break
       }
+      button.style.visibility = visible ? 'visible' : 'hidden'
     }
   }
 }
@@ -259,6 +285,9 @@ function initControls() {
   info(() => pair)
   for (const side of ['before', 'after'] as const) {
     const select = selector(side)
+    // Native selects can match :focus-visible even when opened by pointer.
+    select.onpointerdown = () => select.setAttribute('data-pointer', '')
+    select.onkeydown = select.onblur = () => select.removeAttribute('data-pointer')
     let group: HTMLOptGroupElement | undefined
     for (const [i, p] of periods.entries()) {
       const provider = providers[p.provider].name
@@ -281,6 +310,7 @@ function initControls() {
     for (const side of sides) {
       const button = document.createElement('button')
       button.textContent = p.title
+      button.setAttribute('aria-controls', 'story')
       button.onclick = () => { goTo(i); panel('story'); btn('story-close').focus({ preventScroll: true }); positionMarkers() }
       mapMarkers[side].push(button)
       within(side, 'markers').append(button)
@@ -318,6 +348,7 @@ function initControls() {
   grip.addEventListener('pointerdown', closeCoveringPanel)
   input('show-target').onchange = () => {
     for (const side of sides) within(side, 'target').hidden = !input('show-target').checked
+    positionMarkers()
   }
   input('pins').onchange = () => {
     for (const side of sides) within(side, 'markers').hidden = !input('pins').checked

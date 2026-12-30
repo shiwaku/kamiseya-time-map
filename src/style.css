@@ -49,7 +49,11 @@ svg{width:18px;height:18px;flex:none;stroke:currentColor;stroke-width:1.85;fill:
 .markers{position:absolute;inset:0;pointer-events:none;z-index:1}
 .markers button{position:absolute;pointer-events:auto;transform:translate(-50%,-100%);min-height:32px;border-color:#ffffffa6;border-radius:6px;
   color:#fff;background:#103831e8;font-size:12px;font-weight:600;letter-spacing:.02em;box-shadow:var(--shadow);padding:4px 9px}
-.markers button:after{content:"";position:absolute;bottom:-6px;left:calc(50% - 6px);border:6px solid transparent;border-top-color:#103831;border-bottom:0}
+.markers button:after{content:"";position:absolute;bottom:-6px;left:calc(50% - 6px + var(--tip-x,0px));border:6px solid transparent;border-top-color:#103831;border-bottom:0}
+.markers button[aria-current=location]{background:var(--brand);border-color:white}
+.markers button[aria-current=location]:after{border-top-color:var(--brand)}
+.markers button.below{transform:translate(-50%,0)}
+.markers button.below:after{top:-6px;bottom:auto;transform:rotate(180deg)}
 .panel{position:absolute;border-radius:12px;background:#fff;box-shadow:var(--shadow);z-index:3}
 .detail{width:min(var(--panel),100% - var(--tap) - var(--left) - var(--right) - 3 * var(--edge));left:var(--panel-x)}
 .place-picker{position:relative;flex:1;min-width:0}
@@ -63,6 +67,11 @@ select{width:100%;padding:0 23px 0 29px;text-overflow:ellipsis}
 .years label>span{display:block;position:absolute;top:0;color:var(--sub);font-size:11.5px;line-height:16px;pointer-events:none}
 .years label>span span+span:before{content:"｜";color:#90a6aa}
 .years select{font-size:17px;letter-spacing:.01em;line-height:1.3;font-weight:700;font-variant-numeric:tabular-nums;min-height:44px;border:0;padding:16px 18px 0 0;background:transparent}
+.years select:focus{outline:none}
+.years select:focus-visible:not([data-pointer]){box-shadow:inset 0 -2px #177bb8}
+@media (forced-colors:active){
+  .years select:focus-visible:not([data-pointer]){outline:1px solid Highlight;outline-offset:0}
+}
 .years .arrow{top:auto;bottom:8px;right:7px;transform:none}
 #after-label .arrow{right:0}
 #stage[data-mode=after] #before-label,#stage[data-mode=before] #after-label{color:#61747b}
@@ -120,7 +129,7 @@ dialog::backdrop{background:#0d262d75}
 summary{font-size:14px;font-weight:600;padding-top:12px}
 pre{white-space:pre-wrap;font-size:11px}
 @media (hover:hover){
-  button:not(:disabled):hover,.years select:hover,.place-picker select:hover,#story-open:hover{background:#edf6f5}
+  button:not(:disabled):hover,.place-picker select:hover,#story-open:hover{background:#edf6f5}
   button.primary:not(:disabled):hover,button[aria-pressed=true]:hover,.markers button:hover{background:#06544d}
   #grip:hover{background:#f0fffc}
 }
@@ -306,4 +315,23 @@ pre{white-space:pre-wrap;font-size:11px}
   .bar{padding-bottom:42px}
   #selection{top:calc(44px + var(--top));height:42px}
   #settings-open{top:calc(46px + var(--top))}
+}
+
+/* Leave room for the selected place and its label beside the explanation. */
+#stage[data-mode=sync][data-direction=rows] #story[data-place],
+#stage:not([data-mode=sync]) #story[data-place]{max-height:calc(var(--target-y) - var(--edge) - 20px)}
+@media(max-height:740px){
+  #stage[data-mode=sync][data-direction=columns] #story[data-place]{
+    left:50%;transform:translateX(-50%);width:min(322px,50% - 80px);
+    max-height:calc(100% - var(--modes-bottom) - var(--edge) - 64px)}
+  #story[data-place]{padding:6px 12px}
+  #story[data-place] .detail-title{display:contents}
+  #story[data-place] .detail-title h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #story[data-place] .detail-title button{float:right;position:sticky;top:0;margin-left:6px}
+  #story[data-place] p{font-size:13px;line-height:1.45;margin:0}
+}
+@media(max-height:520px) and (min-width:560px){
+  #stage:not([data-mode=sync]) #story[data-place]{
+    left:var(--panel-x);width:min(322px,var(--target-x) - var(--edge) - 30px);
+    max-height:calc(100% - var(--modes-bottom) - var(--edge) - 64px)}
 }
