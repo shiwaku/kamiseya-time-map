@@ -51,7 +51,7 @@ async function differences(page,pair){
 
 try {
   const {page,log}=await contextFor(browser,size)
-  await page.selectOption('#after','5')
+  await page.selectOption('#after',{label:'2023年度提供'})
   await settle(page)
   assert.equal(log.ranges.length,0)
   const off=await sample(page)
@@ -89,7 +89,7 @@ try {
   await page.click('#modes [data-mode=sync]')
   await settle(page)
   assert.equal(await page.inputValue('#opacity'),'10')
-  await page.selectOption('#after','6')
+  await page.selectOption('#after',{label:'2026.12.22'})
   await page.selectOption('#place','1')
   await settle(page)
   assert.equal(await page.inputValue('#blend'),'multiply')

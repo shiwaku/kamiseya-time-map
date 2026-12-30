@@ -25,7 +25,8 @@ svg{width:18px;height:18px;flex:none;stroke:currentColor;stroke-width:1.85;fill:
 .bar nav{margin-left:auto}
 .badge{color:#136a5c;background:var(--wash);border-radius:5px;font-size:12px;padding:2px 7px;font-weight:600}
 #stage{height:calc(100vh - var(--bar) - var(--top));height:calc(100dvh - var(--bar) - var(--top));position:relative;overflow:hidden;
-  --ratio:54%;--pos:clamp(25px,var(--ratio),100% - 25px);--focus-x:50%;--focus-y:50%;--modes-bottom:calc(var(--bottom) + 33px);
+  --ratio:54%;--pos:clamp(25px,var(--ratio),100% - 25px);--focus-x:50%;--focus-y:50%;--modes-min:calc(var(--bottom) + 33px);
+  --modes-bottom:max(var(--modes-min),var(--credit-space,0px));
   --panel-x:calc(var(--edge) + var(--left));--panel-y:var(--edge);--readout:168px;
   --grip-y:min(calc(var(--focus-y) + 94px),100% - var(--modes-bottom) - 90px)}
 .map{position:absolute;inset:0;touch-action:none;background:#e8edeb}
@@ -142,7 +143,7 @@ pre{white-space:pre-wrap;font-size:11px}
   .detail{top:auto;bottom:calc(var(--bottom) + 36px);max-height:calc(100% - 2 * var(--edge) - var(--bottom) - 41px);width:calc(100% - 2 * var(--edge) - var(--left) - var(--right))}
 }
 @media (max-width:550px){
-  #stage{--modes-bottom:calc(var(--bottom) + 43px)}
+  #stage{--modes-min:calc(var(--bottom) + 43px)}
   .bar button{padding:0 8px;font-size:13px;gap:4px}
   .bar button svg{width:16px;height:16px}
   .badge{padding:2px 4px;font-size:10px}
@@ -168,7 +169,7 @@ pre{white-space:pre-wrap;font-size:11px}
 }
 @media (max-height:520px) and (min-width:560px){
   :root{--bar:48px;--tap:44px;--panel:min(285px,38vw);--edge:7px}
-  #stage{--modes-bottom:calc(var(--bottom) + 27px);--grip-y:var(--landscape-grip,65%)}
+  #stage{--modes-min:calc(var(--bottom) + 27px);--grip-y:var(--landscape-grip,65%)}
   .place-picker svg:first-child{display:none}#place{font-size:14px;padding-left:7px}
   .years{margin:4px 0}.years select{font-size:14px;padding-right:13px}.years .arrow{right:1px}
   #settings-open svg{display:none}
@@ -229,11 +230,9 @@ pre{white-space:pre-wrap;font-size:11px}
   #modes{padding:3px;gap:1px}
   #modes button{font-size:13px;padding-inline:8px}
   #modes button svg{display:none}
-  #stage:has(#optimal-credit:not([hidden])){--modes-bottom:calc(var(--bottom) + 53px)}
 }
 @media(max-width:365px){
   #modes button{font-size:12px;padding-inline:6px;min-width:47px}
-  #stage:has(#optimal-credit:not([hidden])){--modes-bottom:calc(var(--bottom) + 63px)}
 }
 @media(max-width:620px) and (orientation:landscape){
   #stage[data-mode=sync] .years label{width:120px}
@@ -242,7 +241,6 @@ pre{white-space:pre-wrap;font-size:11px}
 @media(max-height:520px) and (min-width:560px){
   #stage[data-mode=sync] .detail{top:var(--edge);width:270px}
   #stage[data-mode=sync] #messages{top:var(--edge);bottom:auto}
-  #stage:has(#optimal-credit:not([hidden])){--modes-bottom:calc(var(--bottom) + 39px)}
 }
 
 /* Keep shared navigation in the header, never across the seam. */
@@ -302,7 +300,6 @@ pre{white-space:pre-wrap;font-size:11px}
   #settings-open{width:52px}
   #story-open{min-width:47px;padding:0 3px}
   #story-open svg:first-child{display:none}
-  #stage:has(#optimal-credit:not([hidden])){--modes-bottom:calc(var(--bottom) + 50px)}
 }
 @media(max-height:440px) and (max-width:559px){
   :root{--bar:88px}

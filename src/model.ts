@@ -2,7 +2,8 @@ import { home, navigation, periods, type Mode, type Point, type Side } from './c
 
 export type Pair = [number, number]
 export const minZoom = 13
-export const maxZoom = 17
+// With 256 px XYZ tiles, MapLibre zoom 18 loads PLATEAU-Ortho at Z19.
+export const maxZoom = 18
 export const clamp = (n: number, low: number, high: number) => Math.max(low, Math.min(high, n))
 
 export function setPeriod(pair: Pair, side: Side, next: number): Pair {

@@ -1,4 +1,4 @@
-import { defaultPair, home, places, periods, type Mode, type Point, type Side, type Blend } from './catalog.ts'
+import { defaultPair, home, places, periods, providers, type Mode, type Point, type Side, type Blend } from './catalog.ts'
 import { clamp, distance, inArea, frame, maxZoom, metersPerPixel, minZoom, setPeriod, splitAt, type Pair } from './model.ts'
 import { Comparison } from './renderer.ts'
 import { info } from './info.ts'
@@ -49,17 +49,23 @@ function updateLabels() {
     const index = pair[side === 'before' ? 0 : 1]
     const which = side === 'before' ? (rows ? '上' : '左') : (rows ? '下' : '右')
     el(side + '-side').textContent = which
-    selector(side).setAttribute('aria-label', which + 'の撮影時期')
+    const period = periods[index]
+    const source = providers[period.provider].name
+    selector(side).setAttribute('aria-label', which + 'の比較画像')
+    selector(side).title = source + ' ｜ ' + period.label
     const canvas = comparison?.views[side].map.getCanvas()
-    if (canvas) canvas.setAttribute('aria-label', mode === 'sync' ? which + 'の地図 ' + periods[index].label : '上瀬谷の地図')
+    if (canvas) canvas.setAttribute('aria-label', (mode === 'sync' ? which + 'の地図 ' : '上瀬谷の地図 ') + source + ' ' + period.label)
     modes.find(b => b.dataset.mode === side)!.textContent = which + 'だけ'
     selector(side).value = String(index)
-    el(side + '-kind').textContent = periods[index].kind
+    el(side + '-kind').textContent = period.provider === 'plateau' ? source : period.kind
   }
   const active = mode === 'compare' || mode === 'sync' ? pair : [pair[mode === 'before' ? 0 : 1]]
-  el('sat-credit').hidden = !active.some(i => periods[i].id === 'sentinel')
+  const visible = active.map(i => periods[i].provider)
+  el('sat-credit').hidden = !visible.includes('sentinel')
+  el('plateau-credit').hidden = !visible.includes('plateau')
   el('optimal-credit').hidden = !input('pale').checked
-  el('gsi').hidden = active.every(i => periods[i].id === 'sentinel')
+  // PLATEAU-Ortho also contains nationwide GSI imagery.
+  el('gsi').hidden = !visible.includes('gsi') && !visible.includes('plateau')
 }
 
 function display(retry = false) {
@@ -253,7 +259,16 @@ function initControls() {
   info(() => pair)
   for (const side of ['before', 'after'] as const) {
     const select = selector(side)
-    for (const [i, p] of periods.entries()) select.add(new Option(p.label, String(i)))
+    let group: HTMLOptGroupElement | undefined
+    for (const [i, p] of periods.entries()) {
+      const provider = providers[p.provider].name
+      if (group?.label !== provider) {
+        group = document.createElement('optgroup')
+        group.label = provider
+        select.append(group)
+      }
+      group.append(new Option(p.label, String(i)))
+    }
     select.onchange = () => {
       pair = setPeriod(pair, side, Number(select.value))
       if (mode !== 'compare' && mode !== 'sync' && mode !== side) mode = lastComparison
@@ -350,6 +365,13 @@ try {
   const observer = new ResizeObserver(resize)
   observer.observe(stage)
   observer.observe(el('years'))
+  // Credit lines wrap by source and viewport. Keep controls above the actual footer.
+  const footer = el('fine-print')
+  const creditObserver = new ResizeObserver(() => {
+    stage.style.setProperty('--credit-space', (footer.offsetHeight + 8) + 'px')
+    update()
+  })
+  creditObserver.observe(footer)
   resize()
   display()
 } catch (error) {
