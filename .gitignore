@@ -1,0 +1,14 @@
+# 手元で検証する航空写真・資料
+/data/raw/
+/data/work/
+
+# 開発環境と生成物
+node_modules/
+dist/
+.vite/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
