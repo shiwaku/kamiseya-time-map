@@ -1,4 +1,4 @@
-import { periods, places, sceneInfo, sources } from './catalog.ts'
+import { periods, places, providers, sceneInfo, sources } from './catalog.ts'
 import type { Pair } from './model.ts'
 import license from '../node_modules/maplibre-gl/LICENSE.txt?raw'
 import pmLicense from './licenses.txt?raw'
@@ -26,6 +26,7 @@ export function info(read: () => Pair) {
   for (const id of ['progress-photo', 'progress-detail']) (byId(id) as HTMLAnchorElement).href = sources.progress
   ;(byId('venue') as HTMLAnchorElement).href = sources.venue
   ;(byId('gsi') as HTMLAnchorElement).href = sources.gsi
+  ;(byId('plateau-credit') as HTMLAnchorElement).href = sources.plateauProject
   ;(byId('story-more') as HTMLAnchorElement).href = sources.event
   byId('sat-credit').textContent = sceneInfo.credit
   for (const place of places) {
@@ -33,7 +34,9 @@ export function info(read: () => Pair) {
     p.append(link(place.source, place.href))
     byId('place-sources').append(p)
   }
-  byId('sources').append('地図の出典は ', link('国土地理院', sources.gsi), '。写真を並べ、見どころなどを独自に重ねています。', link('利用規約', sources.rules),
+  byId('sources').append('画像を比較し、見どころや淡色地図を独自に重ねています。',
+    document.createElement('br'), link('国土地理院 地理院タイル', sources.gsi), ' ・ ', link('利用規約', sources.rules),
+    document.createElement('br'), link('国土交通省 PLATEAU-Ortho', sources.plateau), ' ・ ', link('利用条件', sources.plateauTerms),
     document.createElement('br'), sceneInfo.credit, '。', link('Earth Search / AWS', sources.aws), ' ・ ', link('利用条件', sources.copernicus))
   byId('info-open').onclick = () => {
     details.replaceChildren()
@@ -41,9 +44,7 @@ export function info(read: () => Pair) {
       const period = periods[index]
       const block = document.createElement('section')
       const label = byId(i ? 'after-side' : 'before-side').textContent + '　' + period.label + ' ｜ ' + period.kind
-      const credit = period.id === 'sentinel'
-        ? link(sceneInfo.scene, sceneInfo.source)
-        : link('国土地理院 ・ ' + period.id, sources.gsi)
+      const credit = link(period.credit, providers[period.provider].href)
       block.append(text('strong', label), text('p', period.detail), credit)
       details.append(block)
     })

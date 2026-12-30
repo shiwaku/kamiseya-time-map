@@ -8,6 +8,9 @@ export type Blend = 'multiply' | 'normal'
 export const sources = {
   optimal: 'https://github.com/gsi-cyberjapan/optimal_bvmap',
   gsi: 'https://maps.gsi.go.jp/development/ichiran.html',
+  plateau: 'https://docs.plateauview.mlit.go.jp/datasets/ortho/',
+  plateauProject: 'https://www.mlit.go.jp/plateau/',
+  plateauTerms: 'https://www.mlit.go.jp/plateau/site-policy/',
   rules: 'https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html',
   city: 'https://www.city.yokohama.lg.jp/city-info/seisaku/torikumi/kichi/shisetsu/kamiseya.html',
   road: 'https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/toshiseibi/jokyo/kukakuseiri/kamiseya/pr/kouji_oshirase.files/0007_20241204.pdf',
@@ -20,10 +23,18 @@ export const sources = {
   aws: 'https://registry.opendata.aws/sentinel-2-l2a-cogs/',
 }
 
+export const providers = {
+  gsi: { name: '国土地理院', href: sources.gsi },
+  plateau: { name: 'PLATEAU-Ortho', href: sources.plateau },
+  sentinel: { name: 'Sentinel-2B', href: scene.source },
+}
+
 export type Period = {
   id: string
   label: string
-  kind: '空中写真' | '衛星画像'
+  provider: keyof typeof providers
+  credit: string
+  kind: '空中写真' | 'オルソ画像' | '衛星画像'
   url: string
   min: number
   max: number
@@ -32,7 +43,7 @@ export type Period = {
 
 function aerial(id: string, label: string, ext: 'jpg' | 'png', annual = false): Period {
   return {
-    id, label, kind: '空中写真',
+    id, label, kind: '空中写真', provider: 'gsi', credit: '国土地理院 ・ ' + id,
     url: `https://cyberjapandata.gsi.go.jp/xyz/${id}/{z}/{x}/{y}.${ext}`,
     min: annual ? 14 : 10, max: annual ? 18 : 17,
     detail: annual
@@ -49,6 +60,14 @@ export const periods: Period[] = [
   aerial('nendophoto2007', '2007年度', 'png', true),
   aerial('nendophoto2019', '2019年度', 'png', true),
   {
+    id: 'plateau-ortho-2023', label: '2023年度提供', kind: 'オルソ画像',
+    provider: 'plateau', credit: '国土交通省 PLATEAU-Ortho',
+    url: 'https://tile.plateauview.mlit.go.jp/tiles/plateau-ortho-2023/{z}/{x}/{y}.png',
+    min: 10, max: 19,
+    detail: '2023年度は横浜市のデータ提供年度です。上瀬谷の撮影日は未確認です。国土地理院の全国最新写真に、国土交通省が整備したオルソ航空写真を組み合わせた画像です。',
+  },
+  {
+    provider: 'sentinel', credit: scene.scene,
     id: 'sentinel', label: '2026.12.22', kind: '衛星画像', url: scene.source,
     min: 0, max: 18,
     detail: '2026年12月22日、Sentinel-2B が観測。地上約10 mを1画素で表します。上瀬谷周辺を切り出し、地図の座標に合わせて再投影・圧縮しました。',
@@ -60,7 +79,10 @@ export const overlay = {
   min: 4, max: 16,
 }
 export const sceneInfo = scene
-export const defaultPair: [number, number] = [4, 6]
+export const defaultPair: [number, number] = [
+  periods.findIndex(p => p.id === 'nendophoto2007'),
+  periods.findIndex(p => p.id === 'sentinel'),
+]
 export const home: Point = [139.4826, 35.4891]
 // A rectangular navigation limit. This is neither a legal boundary nor a visitor access area.
 export const navigation = [139.462, 35.471, 139.506, 35.508] as const

@@ -3,13 +3,14 @@ import { withPale } from '../src/pale.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { periods, home, places, sceneInfo, navigation, defaultPair } from '../src/catalog.ts'
-import { setPeriod, inArea, metersPerPixel, tileAt, tileURL, layout, distance, splitAt, frame } from '../src/model.ts'
+import { setPeriod, inArea, metersPerPixel, tileAt, tileURL, layout, distance, splitAt, frame, maxZoom } from '../src/model.ts'
 
 test('date selectors preserve distinct dates and swap on collision', () => {
-  assert.deepEqual(setPeriod([4, 6], 'before', 6), [6,4])
-  assert.deepEqual(setPeriod([4, 6], 'after', 4), [6,4])
-  assert.deepEqual(setPeriod([4, 6], 'before', 5), [5,6])
-  assert.deepEqual(setPeriod([4, 6], 'before', 10), [4,6])
+  const [left,right] = defaultPair
+  assert.deepEqual(setPeriod(defaultPair, 'before', right), [right,left])
+  assert.deepEqual(setPeriod(defaultPair, 'after', left), [right,left])
+  assert.deepEqual(setPeriod(defaultPair, 'before', 5), [5,right])
+  assert.deepEqual(setPeriod(defaultPair, 'before', periods.length), defaultPair)
   assert.equal(periods[defaultPair[0]].id,'nendophoto2007')
   assert.equal(periods[defaultPair[1]].id,'sentinel')
 })
@@ -33,6 +34,19 @@ test('tile addresses match observed GSI photos, using XYZ rather than TMS', () =
   assert.equal(tileURL(periods[4].url,17,116319,51699),'https://cyberjapandata.gsi.go.jp/xyz/nendophoto2007/17/116319/51699.png')
   assert.ok(periods.every(p=>p.id!=='gazo3' && p.id!=='ort_USA10'))
   assert.ok(new Set(periods.map(p=>p.id)).size===periods.length)
+})
+test('PLATEAU-Ortho uses XYZ tiles and distinguishes delivery year from capture date', () => {
+  const i=periods.findIndex(p=>p.provider==='plateau')
+  const p=periods[i]
+  assert.equal(periods[i-1].id,'nendophoto2019')
+  assert.equal(periods[i+1].id,'sentinel')
+  assert.equal(p.label,'2023年度提供')
+  assert.match(p.detail,/撮影日は未確認/)
+  assert.deepEqual([p.min,p.max],[10,19])
+  assert.equal(maxZoom+1,p.max)
+  const {x,y}=tileAt(home,15)
+  assert.equal(tileURL(p.url,15,x,y),'https://tile.plateauview.mlit.go.jp/tiles/plateau-ortho-2023/15/29080/12924.png')
+  assert.deepEqual(setPeriod([4,i],'before',i),[i,4])
 })
 test('zoom changes ground resolution, split is independent of the camera',()=>{
   const m=metersPerPixel(35.49,14)

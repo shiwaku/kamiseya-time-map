@@ -111,8 +111,8 @@ export class Comparison {
       let missing = false
       try {
         const res = await fetch(tileURL(layer.url, z, x, y), { signal: controller.signal, referrerPolicy: 'no-referrer' })
-        missing = res.status === 404 || res.status === 410
-        if (!res.ok) throw new Error('HTTP ' + res.status)
+        missing = res.status === 204 || res.status === 404 || res.status === 410
+        if (missing || !res.ok) throw new Error('HTTP ' + res.status)
         const blob = await res.blob()
         if (!blob.type.startsWith('image/')) throw new Error('Unexpected tile format')
         const data = await decode(blob)

@@ -102,7 +102,7 @@
     </div>
     <div id="fine-print">
       <span id="scale"></span>
-      <div id="credits"><a id="gsi" target="_blank" rel="noopener noreferrer">地理院タイル</a><a id="optimal-credit" target="_blank" rel="noopener noreferrer" hidden>国土地理院最適化ベクトルタイル</a><span id="sat-credit"></span></div>
+      <div id="credits"><a id="gsi" target="_blank" rel="noopener noreferrer">地理院タイル</a><a id="plateau-credit" target="_blank" rel="noopener noreferrer" hidden>国土交通省 Project PLATEAU</a><a id="optimal-credit" target="_blank" rel="noopener noreferrer" hidden>国土地理院最適化ベクトルタイル</a><span id="sat-credit"></span></div>
     </div>
     <div id="loading" role="status">写真を読み込んでいます</div>
     <div id="fatal" hidden role="alert"><h2>地図を表示できません</h2><p>WebGL 2 に対応したブラウザで開いてください。出典や見どころは「出典」から確認できます。</p><button onclick="location.reload()">再読込</button></div>
@@ -118,10 +118,10 @@
       <h3>同じ場所を比べる</h3>
       <p>「同期2画面」では、どちらの地図を動かしてもオレンジの点が同じ場所を示します。縦長の画面では上下に並びます。日付を押して時期を選べます。同じ時期を指定すると写真を入れ替えます。</p>
       <p>「スワイプ」では白い丸を左右に動かすと写真の境目だけが動きます。「設定」で淡色地図を重ねると、道路などを両方の写真に乗算で合成できます。地名は合成後に描きます。</p>
-      <p>建物の傾きや元写真の位置ずれがあり、境界や距離の測量には使えません。斜線は表示できない範囲です。衛星画像を大きく拡大しても細部は分かりません。細かい地物には2019年度の空中写真をお試しください。</p>
+      <p>建物の傾きや元写真の位置ずれがあり、境界や距離の測量には使えません。斜線は表示できない範囲です。衛星画像を大きく拡大しても細部は分かりません。細部は2019年度の空中写真やPLATEAU-Orthoで確認できます。</p>
       <p>キーボードでは Tab で操作を移し、比較線や地図は矢印キーで移動できます。Esc で開いた画面を閉じます。</p>
       <h3>現在地とプライバシー</h3>
-      <p>「現在地」を押して許可すると1回だけ測位します。青い円は精度の目安です。測位結果を保存したり、URLに書き込んだりしません。表示範囲に応じたタイルの要求は国土地理院の配信先に届きます。淡色地図の表示時は地名を描くための文字も国土地理院のGitHub Pagesから取得します。</p>
+      <p>「現在地」を押して許可すると1回だけ測位します。青い円は精度の目安です。測位結果を保存したり、URLに書き込んだりしません。表示範囲に応じて地理院タイルは国土地理院に、PLATEAU-Orthoは国土交通省の配信先に画像をリクエストします。淡色地図の表示時は地名を描くための文字も国土地理院のGitHub Pagesから取得します。</p>
       <details><summary>見どころの資料</summary><div id="place-sources"></div></details>
       <details><summary>データ・ソフトウェアの利用条件</summary>
         <p id="sources"></p>
