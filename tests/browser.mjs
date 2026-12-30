@@ -297,4 +297,71 @@ try{
   await wait(p)
   assert.deepEqual(mobile.log.errors,[])
   console.log('F11: PLATEAU-Ortho XYZ, Z19, source, swap, mobile layout and retry')
+  await p.setViewportSize({width:390,height:844})
+  await checkPickers(p,true)
+  await p.close()
+
+  const ui=await contextFor(browser,viewport)
+  const map=ui.page
+  await checkPickers(map,false)
+  await map.keyboard.press('Shift+Tab')
+  for(const id of ['before','after']) {
+    if(id==='after') await map.keyboard.press('Tab')
+    assert.equal(await map.evaluate(()=>document.activeElement.id),id)
+    assert.match(await map.locator('#'+id).evaluate(e=>getComputedStyle(e).boxShadow),/inset/)
+  }
+  await map.keyboard.press('ArrowUp')
+  assert.equal(await map.textContent('#after-kind'),'PLATEAU-Ortho')
+  await map.click('#zoom-in')
+  await map.locator('#markers button',{hasText:'円形の区画'}).click()
+  assert.equal(await map.textContent('#story-title'),'円形の区画')
+  for(const [width,height] of [[1280,808],[390,844],[320,568],[568,320]]) {
+    await map.setViewportSize({width,height})
+    await wait(map)
+    await checkLabels(map,'円形の区画',2)
+  }
+  await map.click('#story-close')
+  await checkLabels(map,'円形の区画',2)
+  await map.selectOption('#place',{label:'相沢川沿いの農地'})
+  for(const mode of ['sync','compare','before','after']) {
+    await map.click('#modes [data-mode='+mode+']')
+    await map.click('#story-open')
+    await checkLabels(map,'相沢川沿いの農地',mode==='sync'?2:1)
+    await map.click('#story-close')
+  }
+  await map.click('#home')
+  assert.equal(await map.locator('.markers [aria-current]').count(),0)
+  assert.deepEqual(ui.log.errors,[])
+  console.log('F12: selected labels, panels, pointer, touch and keyboard focus')
 }finally{await browser.close()}
+
+async function checkPickers(page,touch) {
+  for(const id of ['#before','#after']) {
+    if(touch) await page.tap(id)
+    else await page.click(id)
+    const styles=await page.locator(id).evaluate(e=>{
+      const s=getComputedStyle(e)
+      return [e===document.activeElement,s.outlineStyle,s.boxShadow]
+    })
+    assert.deepEqual(styles,[true,'none','none'],id)
+    await page.keyboard.press('Escape')
+  }
+}
+
+async function checkLabels(page,title,count) {
+  const selected=page.locator('.markers [aria-current="location"]:visible')
+  assert.deepEqual(await selected.allTextContents(),Array(count).fill(title))
+  const overlaps=await selected.evaluateAll(labels=>{
+    const controls=document.querySelectorAll('.target,#story,#modes,#zoom,#grip,.markers button')
+    return labels.some(label=>{
+      const r=label.getBoundingClientRect(), pane=label.parentElement.getBoundingClientRect()
+      if(r.left<pane.left||r.right>pane.right||r.top<pane.top||r.bottom>pane.bottom) return true
+      return [...controls].some(e=>{
+        if(e===label||!e.offsetWidth||getComputedStyle(e).visibility==='hidden') return false
+        const b=e.getBoundingClientRect()
+        return r.left<b.right&&r.right>b.left&&r.top<b.bottom&&r.bottom>b.top
+      })
+    })
+  })
+  assert.ok(!overlaps,'selected label overlaps a control at '+page.viewportSize().width)
+}
