@@ -84,6 +84,11 @@
         <label id="opacity-wrap">濃さ<input type="range" id="opacity" min="10" max="100" value="75" step="5"><output id="amount" for="opacity">75%</output></label>
       </div>
       <p>国土地理院の最適化ベクトルタイルから道路・建物・地名などを描きます。写真とは時期が異なります。</p>
+      <section class="ai-controls" aria-labelledby="ai-title">
+        <h3 id="ai-title">2026年12月22日の衛星画像</h3>
+        <p>10 mごとの観測に、AIで推定した明暗を控えめに加えました。細かな道や建物の形は実際と異なる場合があります。</p>
+        <button id="compare-ai">元画像とAI推定を比較</button>
+      </section>
     </section>
     <div id="zoom" class="panel" role="group" aria-label="拡大と縮小">
       <button id="zoom-in" aria-label="拡大" title="拡大"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
@@ -102,7 +107,7 @@
     </div>
     <div id="fine-print">
       <span id="scale"></span>
-      <div id="credits"><a id="gsi" target="_blank" rel="noopener noreferrer">地理院タイル</a><a id="plateau-credit" target="_blank" rel="noopener noreferrer" hidden>国土交通省 Project PLATEAU</a><a id="optimal-credit" target="_blank" rel="noopener noreferrer" hidden>国土地理院最適化ベクトルタイル</a><span id="sat-credit"></span></div>
+      <div id="credits"><strong id="ai-credit" hidden>AI推定・元の観測は10 m</strong><a id="gsi" target="_blank" rel="noopener noreferrer">地理院タイル</a><a id="plateau-credit" target="_blank" rel="noopener noreferrer" hidden>国土交通省 Project PLATEAU</a><a id="optimal-credit" target="_blank" rel="noopener noreferrer" hidden>国土地理院最適化ベクトルタイル</a><span id="sat-credit"></span></div>
     </div>
     <div id="loading" role="status">写真を読み込んでいます</div>
     <div id="fatal" hidden role="alert"><h2>地図を表示できません</h2><p>WebGL 2 に対応したブラウザで開いてください。出典や見どころは「出典」から確認できます。</p><button onclick="location.reload()">再読込</button></div>
@@ -118,7 +123,8 @@
       <h3>同じ場所を比べる</h3>
       <p>「同期2画面」では、どちらの地図を動かしてもオレンジの点が同じ場所を示します。縦長の画面では上下に並びます。日付を押して時期を選べます。同じ時期を指定すると写真を入れ替えます。</p>
       <p>「スワイプ」では白い丸を左右に動かすと写真の境目だけが動きます。「設定」で淡色地図を重ねると、道路などを両方の写真に乗算で合成できます。地名は合成後に描きます。</p>
-      <p>建物の傾きや元写真の位置ずれがあり、境界や距離の測量には使えません。斜線は表示できない範囲です。衛星画像を大きく拡大しても細部は分かりません。細部は2019年度の空中写真やPLATEAU-Orthoで確認できます。</p>
+      <p>「設定」から「元画像とAI推定を比較」を選ぶと、2026年12月22日の同じ場所を拡大して比べられます。AIが描いた細かな道や建物は実在しない場合があります。薄い灰色は推定から除いた欠測部分です。</p>
+      <p>建物の傾きや元写真の位置ずれがあり、境界や距離の測量には使えません。斜線は表示できない範囲です。過去の細部は2019年度の空中写真やPLATEAU-Orthoで確認できます。</p>
       <p>キーボードでは Tab で操作を移し、比較線や地図は矢印キーで移動できます。Esc で開いた画面を閉じます。</p>
       <h3>現在地とプライバシー</h3>
       <p>「現在地」を押して許可すると1回だけ測位します。青い円は精度の目安です。測位結果を保存したり、URLに書き込んだりしません。表示範囲に応じて地理院タイルは国土地理院に、PLATEAU-Orthoは国土交通省の配信先に画像をリクエストします。淡色地図の表示時は地名を描くための文字も国土地理院のGitHub Pagesから取得します。</p>

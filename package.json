@@ -12,6 +12,7 @@
     "preview": "vite preview",
     "test": "node --test tests/*.test.mjs",
     "test:browser": "node tests/browser.mjs",
+    "test:sr": "node tests/sr.mjs",
     "check:data": "node tools/survey.mjs",
     "test:vector": "node tests/vector.mjs",
     "test:web": "node tests/web.mjs"

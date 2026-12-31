@@ -19,7 +19,8 @@ export const sources = {
   progress: 'https://expo2027yokohama.or.jp/assets/docs/news/07_dai42kairijikaisiryouissiki.pdf#page=110',
   venue: 'https://expo2027yokohama.or.jp/news/detail/001585.html',
   sentinel: scene.source,
-  copernicus: 'https://documentation.dataspace.copernicus.eu/FAQ.html',
+  openSR: 'https://huggingface.co/simon-donike/SR-GAN/blob/b31d2728952cfaa022bd1df92d82a54c23cf4f8f/models/sen2-sr/v1/README.md',
+  copernicus: 'https://cds.climate.copernicus.eu/licences/ec-sentinel',
   aws: 'https://registry.opendata.aws/sentinel-2-l2a-cogs/',
 }
 
@@ -34,7 +35,7 @@ export type Period = {
   label: string
   provider: keyof typeof providers
   credit: string
-  kind: '空中写真' | 'オルソ画像' | '衛星画像'
+  kind: '空中写真' | 'オルソ画像' | '衛星画像' | 'AI推定'
   url: string
   min: number
   max: number
@@ -52,6 +53,7 @@ function aerial(id: string, label: string, ext: 'jpg' | 'png', annual = false): 
   }
 }
 
+export const aiId = 'sentinel-ai'
 export const periods: Period[] = [
   aerial('ort_old10', '1961–69年', 'png'),
   aerial('gazo1', '1974–78年', 'jpg'),
@@ -72,6 +74,12 @@ export const periods: Period[] = [
     min: 0, max: 18,
     detail: '2026年12月22日、Sentinel-2B が観測。地上約10 mを1画素で表します。上瀬谷周辺を切り出し、地図の座標に合わせて再投影・圧縮しました。',
   },
+  {
+    provider: 'sentinel', credit: scene.scene,
+    id: aiId, label: '2026.12.22 AI', kind: 'AI推定', url: scene.source,
+    min: 14, max: 17,
+    detail: '2026年12月22日のSentinel-2Bの観測（10 m/画素）から、OpenSRのSEN2-SRで2.5 m間隔の画像を推定しました。色は元の観測を使い、AIによる明暗の変化を抑えています。約1 mは表示用に補間した画素の間隔です。細かな道や建物の形は実際と異なる場合があります。',
+  },
 ]
 export const overlay = {
   id: 'pale', url: 'https://cyberjapandata.gsi.go.jp/xyz/optimal_bvmap-v1/optimal_bvmap-v1.pmtiles',
@@ -83,6 +91,7 @@ export const defaultPair: [number, number] = [
   periods.findIndex(p => p.id === 'nendophoto2007'),
   periods.findIndex(p => p.id === 'sentinel'),
 ]
+export const aiPair: [number, number] = [defaultPair[1], periods.findIndex(p => p.id === aiId)]
 export const home: Point = [139.4826, 35.4891]
 // A rectangular navigation limit. This is neither a legal boundary nor a visitor access area.
 export const navigation = [139.462, 35.471, 139.506, 35.508] as const

@@ -6,6 +6,12 @@
 
 [収録データと出典](docs/data.md) · [要件定義](docs/requirements.md) · [設計](docs/design.md) · [検証結果](docs/verification.md)
 
+## 2026年12月22日の衛星画像をAI推定と比べる（ローカル試作）
+
+ビルド後に `dist/kamiseya-ai.html` をブラウザで開くと、同じ日の元画像とAI推定が並びます。通常版でも「設定」→「元画像とAI推定を比較」で切り替えられます。「スワイプ」を選ぶと、境界線を動かして輪郭の違いを確認できます。
+
+元の観測は10 m/画素です。AIで2.5 m間隔に推定し、表示用に約1 m間隔まで補間しました。細かな建物や道は実際と異なる場合があります。[手法・制約と再生成手順](docs/super-resolution.md)
+
 <details>
 <summary>開発・ビルド</summary>
 
@@ -18,7 +24,7 @@ npm test
 npm run dev
 ```
 
-単独HTMLは `dist/kamiseya.html` です。GitHub Pages では `gh-pages` ブランチのルートに `dist/index.html`、`dist/assets/`、`dist/licenses.md` と空の `.nojekyll` を配置します。
+通常の単独HTMLは `dist/kamiseya.html` です。GitHub Pages では `gh-pages` ブランチのルートに `dist/index.html`、`dist/assets/`、`dist/licenses.md` と空の `.nojekyll` を配置します。
 
 </details>
 

@@ -2,10 +2,10 @@ import * as maplibregl from 'maplibre-gl'
 import type { Map as GLMap, StyleSpecification, RasterSourceSpecification, RasterLayerSpecification } from 'maplibre-gl'
 import worker from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import { withPale, paleLayers } from './pale.ts'
-import { OptimalTiles } from './tiles.ts'
+import { aiTiles, OptimalTiles } from './tiles.ts'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import satellite from './data/20261222.webp?url'
-import { type Point, type Side, type Blend, type Period, sceneInfo, periods, overlay, home, navigation } from './catalog.ts'
+import { type Point, type Side, type Blend, type Period, sceneInfo, periods, overlay, home, navigation, aiId } from './catalog.ts'
 import { type Pair, frame, tileURL, tileAt, minZoom, maxZoom, clamp } from './model.ts'
 
 maplibregl.setWorkerUrl(worker)
@@ -22,6 +22,7 @@ const blank = { type: 'background' as const, id: 'blank', paint: { 'background-c
 function source(p: Source): RasterSourceSpecification {
   return {
     type: 'raster', tileSize: 256, minzoom: p.min, maxzoom: p.max,
+    ...(p.id === aiId ? { bounds: [w, s, e, n] as [number, number, number, number] } : {}),
     tiles: ['kamiseya://' + p.id + '/{z}/{x}/{y}'],
   }
 }
@@ -65,6 +66,7 @@ export class Comparison {
   readonly views: Record<Side, View>
   private failures = new Map<string, Trouble>()
   private optimal = new OptimalTiles()
+  private estimates = aiTiles()
   private labelError = false
   private syncing = false
   private blend: Blend = 'multiply'
@@ -79,7 +81,7 @@ export class Comparison {
   private root: HTMLElement
   private update: () => void
 
-  constructor(root: HTMLElement, pair: Pair, changed: () => void, onLoad: (status: Loading) => void) {
+  constructor(root: HTMLElement, pair: Pair, changed: () => void, onLoad: (status: Loading) => void, initialZoom?: number) {
     this.root = root
     this.pair = pair
     this.update = changed
@@ -110,6 +112,13 @@ export class Comparison {
       abort.signal.addEventListener('abort', cancel, { once: true })
       let missing = false
       try {
+        if (id === aiId) {
+          const tile = await this.estimates.getZxy(z, x, y, controller.signal)
+          if (!tile) throw new Error('Missing AI tile')
+          const data = await decode(new Blob([tile.data], { type: 'image/webp' }))
+          this.failures.delete(url)
+          return { data }
+        }
         const res = await fetch(tileURL(layer.url, z, x, y), { signal: controller.signal, referrerPolicy: 'no-referrer' })
         missing = res.status === 204 || res.status === 404 || res.status === 410
         if (missing || !res.ok) throw new Error('HTTP ' + res.status)
@@ -143,7 +152,7 @@ export class Comparison {
 
     const make = (side: Side, p: Period) => {
       const map = new maplibregl.Map({
-        container: side + '-map', style: style(p, 0, this.blend), center: home, zoom: initial.zoom,
+        container: side + '-map', style: style(p, 0, this.blend), center: home, zoom: initialZoom ?? initial.zoom,
         interactive: true, attributionControl: false, maplibreLogo: false,
         minZoom, maxZoom, maxBounds: [[w, s], [e, n]], renderWorldCopies: false,
         pitchWithRotate: false, dragRotate: false, touchPitch: false, maxPitch: 0,
@@ -227,6 +236,7 @@ export class Comparison {
     if (force) {
       this.failures.clear()
       this.optimal = new OptimalTiles()
+      this.estimates = aiTiles()
     }
     for (const side of ['before', 'after'] as const) {
       const view = this.views[side]

@@ -1,0 +1,8 @@
+-r requirements.txt
+torch==2.10.0
+torchvision==0.25.0
+Pillow==11.3.0
+scipy==1.17.1
+scikit-image==0.26.0
+pmtiles==3.8.1
+opensr-srgan @ https://github.com/ESAOpenSR/SRGAN/archive/d8cc92538be9cdf101c11441761b6c7c11e01187.zip
