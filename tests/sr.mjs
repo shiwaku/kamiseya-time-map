@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { aiPair, places } from '../src/catalog.ts'
+import { aiPair, comparisons, periods, places, observationDate } from '../src/catalog.ts'
 import { contextFor, launch, localURL, screenshot } from './browser-util.mjs'
 
 const browser = await launch()
@@ -73,7 +73,8 @@ try {
   await settle(page)
   assert.deepEqual(log.requests,[], 'Both satellite images should work offline')
   assert.equal(await page.textContent('#before-kind'), '元の衛星画像')
-  assert.equal(await page.textContent('#after-kind'), 'AI推定')
+  assert.equal(await page.textContent('#after-kind'), observationDate)
+  assert.equal(await page.textContent('#after option:checked'), 'AI 2.5m')
   assert.ok(await page.isVisible('#ai-credit') && await page.isVisible('#sat-credit'))
   assert.equal(await page.textContent('#scale'), '50 m')
   await screenshot(page,'ai-compare')
@@ -91,7 +92,7 @@ try {
   assert.ok(await page.isVisible('#ai-credit'))
   await page.click('[data-mode=sync]')
   await page.selectOption('#before', String(aiPair[1]))
-  assert.equal(await page.textContent('#before-kind'), 'AI推定')
+  assert.equal(await page.textContent('#before-kind'), observationDate)
   assert.equal(await page.inputValue('#after'), String(aiPair[0]))
   for (let i=1;i<places.length;i++) {
     await page.selectOption('#place', String(i))
@@ -106,8 +107,30 @@ try {
   await page.click('#home')
   await settle(page)
   await screenshot(page,'ai-overview')
-  await page.click('#settings-open')
-  await page.click('#compare-ai')
+  for (const key of ['ai-direct','ai-two-pass','ai-1m']) {
+    await page.click('#settings-open')
+    if (key === 'ai-1m') await screenshot(page,'ai-map-settings')
+    await page.click('#compare-'+key)
+    await settle(page)
+    const [l,r] = comparisons.get(key)
+    assert.equal(await page.textContent('#before option:checked'), periods[l].label)
+    assert.equal(await page.textContent('#after option:checked'), periods[r].label)
+    assert.equal(await page.textContent('#after-kind'), observationDate)
+    assert.equal((await page.textContent('#ai-credit')).includes('2段'), key !== 'ai-direct')
+    assert.equal(await page.inputValue('#place'), '0')
+    console.log(key, await sample(page))
+    await screenshot(page,'map-'+key)
+  }
+  await page.click('#info-open')
+  assert.match(await page.textContent('#details'), /100 m.*2段.*4 m.*想定外/s)
+  await page.click('#info-close')
+  await page.click('[data-mode=compare]')
+  await settle(page)
+  await screenshot(page,'map-ai-1m-swipe')
+  await page.click('[data-mode=before]')
+  assert.ok(await page.isVisible('#ai-credit'))
+  assert.doesNotMatch(await page.textContent('#ai-credit'),/2段/)
+  await page.click('[data-mode=sync]')
   for (const [width,height] of [[390,844],[320,568],[568,320]]) {
     await page.setViewportSize({width,height})
     await settle(page)

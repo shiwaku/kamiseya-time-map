@@ -14,7 +14,9 @@
 | 2019年度 | 同 `nendophoto2019` | 14–18 | 返還後。細部の確認に使用 |
 | 2023年度提供 | 国土交通省 [PLATEAU-Ortho](https://docs.plateauview.mlit.go.jp/datasets/ortho/) | 10–19 | 横浜市のデータ提供年度。上瀬谷の撮影日は未確認 |
 | 2026年12月22日 | Sentinel-2B L2A、下記参照 | 元画素約10 m | 造成・整備中の広域。初期表示の右 |
-| 2026年12月22日 AI（試作） | 同日のSentinel-2B L2AとOpenSR SEN2-SR v1 | 10 m観測、2.5 m推定、表示用に約1 mまで補間 | [加工方法と注意点](super-resolution.md)。独立した観測には数えない |
+| 同日 AI 2.5m | Sentinel-2B L2AとOpenSR SEN2-SR v1 | 10 m観測、2.5 m推定、表示用に約1 mまで補間 | [加工方法と注意点](super-resolution.md)。独立した観測には数えない |
+| 同日 AI 1m 直接 | 同じ画像で学習した独自モデル | 10 m観測、1 m間隔に推定 | [検証結果](one-meter-trial.md)。実測1 m画像と未照合 |
+| 同日 AI 1m 2段 | OpenSR SEN2-SR v1を2回適用 | 10 m観測、2.5 m推定、4 mに調整し1 m間隔に推定 | [検証結果](one-meter-trial.md)。実在しない模様が生じやすい |
 
 撮影時期とデータ提供年度を区別する。写真間の色の差には季節、光、撮影条件、センサーの違いも含まれる。2026年の画像は完成予想図や開幕時の会場図ではない。
 

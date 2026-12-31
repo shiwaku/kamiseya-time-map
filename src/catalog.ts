@@ -54,6 +54,12 @@ function aerial(id: string, label: string, ext: 'jpg' | 'png', annual = false): 
 }
 
 export const aiId = 'sentinel-ai'
+export const directId = 'sentinel-direct'
+export const twoPassId = 'sentinel-two-pass'
+export const observationDate = scene.date.replaceAll('-', '.')
+export function isEstimate(id: string) {
+  return id === aiId || id === directId || id === twoPassId
+}
 export const periods: Period[] = [
   aerial('ort_old10', '1961–69年', 'png'),
   aerial('gazo1', '1974–78年', 'jpg'),
@@ -70,15 +76,27 @@ export const periods: Period[] = [
   },
   {
     provider: 'sentinel', credit: scene.scene,
-    id: 'sentinel', label: '2026.12.22', kind: '衛星画像', url: scene.source,
+    id: 'sentinel', label: observationDate, kind: '衛星画像', url: scene.source,
     min: 0, max: 18,
     detail: '2026年12月22日、Sentinel-2B が観測。地上約10 mを1画素で表します。上瀬谷周辺を切り出し、地図の座標に合わせて再投影・圧縮しました。',
   },
   {
     provider: 'sentinel', credit: scene.scene,
-    id: aiId, label: '2026.12.22 AI', kind: 'AI推定', url: scene.source,
+    id: aiId, label: 'AI 2.5m', kind: 'AI推定', url: scene.source,
     min: 14, max: 17,
     detail: '2026年12月22日のSentinel-2Bの観測（10 m/画素）から、OpenSRのSEN2-SRで2.5 m間隔の画像を推定しました。色は元の観測を使い、AIによる明暗の変化を抑えています。約1 mは表示用に補間した画素の間隔です。細かな道や建物の形は実際と異なる場合があります。',
+  },
+  {
+    provider: 'sentinel', credit: scene.scene,
+    id: directId, label: 'AI 1m 直接', kind: 'AI推定', url: scene.source,
+    min: 14, max: 17,
+    detail: '2026年12月22日のSentinel-2Bの観測（10 m/画素）から、独自のAIで明暗を直接1 m間隔に推定しました。同じ日の画像を100 mに粗くし、元の10 mに戻す練習をしたモデルです。色は観測から補間しています。実測の1 m画像との照合はできていません。',
+  },
+  {
+    provider: 'sentinel', credit: scene.scene,
+    id: twoPassId, label: 'AI 1m 2段', kind: 'AI推定', url: scene.source,
+    min: 14, max: 17,
+    detail: '2026年12月22日のSentinel-2Bの観測（10 m/画素）をOpenSRのSEN2-SRで2.5 m間隔に推定し、4 m間隔に縮小してから再び同じモデルで1 m間隔に推定しました。2回目はモデルの想定外の使い方で、実在しない線や模様が現れやすい参考画像です。',
   },
 ]
 export const overlay = {
@@ -92,6 +110,14 @@ export const defaultPair: [number, number] = [
   periods.findIndex(p => p.id === 'sentinel'),
 ]
 export const aiPair: [number, number] = [defaultPair[1], periods.findIndex(p => p.id === aiId)]
+const direct = periods.findIndex(p => p.id === directId)
+const twoPass = periods.findIndex(p => p.id === twoPassId)
+export const comparisons = new Map<string, [number, number]>([
+  ['ai', aiPair],
+  ['ai-direct', [defaultPair[1], direct]],
+  ['ai-two-pass', [defaultPair[1], twoPass]],
+  ['ai-1m', [direct, twoPass]],
+])
 export const home: Point = [139.4826, 35.4891]
 // A rectangular navigation limit. This is neither a legal boundary nor a visitor access area.
 export const navigation = [139.462, 35.471, 139.506, 35.508] as const

@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>上瀬谷｜1 m 推定の比較</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#143541;--brand:#08645d;--amber:#88400f;--rule:#c8d9db}
+body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;color:var(--ink);font:14px/1.55 system-ui,"Yu Gothic UI",sans-serif;background:#fff}
+button,select{font:inherit;font-weight:600;cursor:pointer;color:inherit;min-height:40px;border:1px solid var(--rule);background:white;border-radius:8px;padding:5px 12px}
+button:hover{background:#edf6f4}button:disabled{opacity:.45}
+button:focus-visible,select:focus-visible,canvas:focus-visible,input:focus-visible{outline:3px solid #e78d39;outline-offset:-3px}
+header,.tools,.mode,.brand,.zoom,footer{display:flex;align-items:center;gap:8px}
+header{padding:10px 16px;gap:16px;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid var(--rule)}
+.brand b{font-size:18px;letter-spacing:.03em}.brand span{background:#e6f4f0;color:var(--brand);border-radius:5px;padding:3px 7px;font-size:12px;font-weight:700}
+.brand small{color:#536d73;font-size:13px;margin-left:5px}
+.mark{display:grid;place-items:center;background:var(--brand);border-radius:10px;width:36px;height:36px}
+.mode{border-radius:8px;padding:2px;border:1px solid var(--rule);gap:0}
+.mode button{border:none;min-height:34px;padding:4px 10px;border-radius:6px}
+button[aria-pressed=true]{color:white;background:var(--brand)}
+main{flex:1;min-height:0;position:relative;overflow:hidden;background:#283531;isolation:isolate}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.panel,.zoom,#sbar{position:absolute;background:#fff;box-shadow:0 1px 8px #051c2c44;border-radius:10px}
+.panel{top:14px;width:194px;padding:6px 10px}
+#a{left:14px}#b{right:14px}
+.panel small{display:block;font-size:11px;color:var(--brand);font-weight:700}
+.panel[data-new] small{color:var(--amber)}
+.panel select{font-size:15px;border:0;min-height:27px;width:100%;padding:1px 0}
+.zoom{right:14px;bottom:14px;gap:0;padding:2px}
+.zoom button{border:none;font-size:20px;width:40px;padding:0}
+.zoom button#fit{width:56px;font-size:13px}
+.zoom button+button{border-left:1px solid var(--rule);border-radius:0}
+#sbar{left:14px;bottom:14px;display:grid;justify-items:center;padding:4px 9px;font-size:12px}
+#scale{height:7px;border:solid var(--ink);border-width:0 1px 2px}
+#move{position:absolute;top:50%;left:0;transform:translateY(-50%);margin:0;width:100%;height:54px;appearance:none;background:transparent;cursor:ew-resize;touch-action:none}
+#move::-webkit-slider-thumb{appearance:none;width:44px;height:44px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='m17 15-7 7 7 7m10-14 7 7-7 7' fill='none' stroke='%2308645d' stroke-width='2.4'/%3E%3C/svg%3E");box-shadow:0 1px 8px #0006}
+#move::-moz-range-thumb{width:42px;height:42px;background:white;border-radius:50%;border:1px solid #999}
+footer{padding:7px 14px;flex-wrap:wrap;justify-content:space-between;font-size:12px;color:#415a63}
+footer strong{color:var(--amber)}
+#credit{font-size:11px}#loading{position:absolute;inset:0;background:#edf5f3;display:grid;place-items:center;text-align:center}
+[hidden]{display:none!important}
+dialog{border:none;padding:22px 24px;max-width:min(560px,95vw);border-radius:15px;color:var(--ink)}
+dialog::backdrop{background:#071e2980}
+dialog h2{margin:0;font-size:19px}dialog p{margin:12px 0}dialog h3{margin:18px 0 4px;font-size:15px}
+dialog form{text-align:right}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:6px 8px;border-bottom:1px solid var(--rule)}
+td:last-child,th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+tr[data-new]{background:#e8f6f1;font-weight:700}
+@media(max-width:920px){header{padding:6px 9px;gap:5px}.brand{width:100%;justify-content:flex-start}.brand small{margin-left:auto}.tools{width:100%}#place{min-width:0;flex:1}.brand b{font-size:16px}.mark{width:30px;height:30px}#credit{font-size:10px}}
+@media(max-width:600px){body{font-size:13px}.tools{gap:4px}.tools button,#place{padding:3px 6px}.mode button{min-width:42px}.brand small{font-size:11px}.brand span{font-size:10px;padding:2px 4px}.brand{gap:5px}.panel{top:8px;width:min(46%,179px);padding:4px 7px}.panel select{font-size:13px}#a{left:8px}#b{right:8px}.zoom{bottom:8px;right:8px}#sbar{bottom:8px;left:8px}footer{padding:4px 8px;gap:1px;font-size:11px}#hint{display:none}.rows #b{top:calc(50% + 8px);right:auto;left:8px}}
+@media(max-height:490px){header{flex-wrap:nowrap}.brand{width:auto}.brand small,.brand span,.mark,#hint{display:none}.brand b{white-space:nowrap;font-size:13px}.tools{width:auto;flex:1}.panel{top:6px;padding:3px 6px;width:160px}footer{padding:3px 6px;font-size:10px;gap:0}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><div class="mark"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path fill="#fff" d="M3 5 10 2v18l-7 3zm14 1 6-3v18l-6 3z"/><path fill="#9fdfd2" d="m10 2 7 4v18l-7-4z"/><circle cx="13" cy="13" r="3" fill="#d7640b" stroke="white" stroke-width="1.5"/></svg></div><b>上瀬谷 今昔マップ</b><span>1 m 試作</span><small>2026.12.22</small></div>
+<div class="tools">
+<select id="place" aria-label="見どころ"></select>
+<div class="mode"><button id="pair" aria-pressed="true">2画面</button><button id="wipe" aria-pressed="false">スワイプ</button></div>
+<button id="info">仕組み</button>
+</div>
+</header>
+<main id="stage">
+<canvas id="map" tabindex="0" aria-label="上瀬谷の比較。ドラッグか矢印キーで移動、ホイールかプラス・マイナスで拡大縮小"></canvas>
+<label class="panel" id="a"><small></small><select aria-label="比較元"></select></label>
+<label class="panel" id="b"><small></small><select aria-label="比較先"></select></label>
+<input type="range" id="move" value="50" min="0" max="100" hidden aria-label="スワイプの境界">
+<div class="zoom"><button aria-label="縮小" id="minus">−</button><button aria-label="拡大" id="plus">＋</button><button id="fit">全体</button></div>
+<div id="sbar"><span id="metres"></span><div id="scale"></div></div>
+<div id="loading">比較画像を開いています</div>
+</main>
+<footer><strong id="caution">元の観測は10 m。細部はAIの推定です。</strong><span id="hint">ドラッグで移動 ・ ホイールで拡大</span><span id="credit">Contains modified Copernicus Sentinel data 2026</span></footer>
+<dialog id="about">
+<h2>1 mの細部はどこまで分かる？</h2>
+<p>同じ日のSentinel-2Bが観測した10 m四方の1マスを、1 m四方の100マスに分けて推定しました。例えば白い線が右に寄っていても左に寄っていても平均は同じになります。線の位置や実在は確定できません。</p>
+<p><b>公開版の方法</b>　OpenSR SEN2-SRの2.5 m推定を使い、輪郭の変化を抑えています。比較用に同じ座標格子で表示しています。</p>
+<p><b>1 m 直接推定</b>　上瀬谷中央を除く周囲の画像を100 mに粗くし、10 mに復元する練習をした小さなAIを使いました。色は元の観測から補間し、明暗をAIで推定しています。</p>
+<p><b>1 m 2段推定</b>　OpenSRの推定を4 m間隔に整え、もう一度OpenSRを適用。想定外の入力を使うため、細かい模様が作られやすい参考例です。</p>
+<h3>学習に使わなかった5区画での復元試験</h3>
+<p>100 mに粗くした画像から10 mに戻す2条件の平均です。明るさと色の平均絶対誤差（0〜255）は小さいほど元の観測に近づきます。</p>
+<table><thead><tr><th>方法</th><th>平均誤差</th></tr></thead><tbody id="scores"></tbody></table>
+<p>同日の実測1 m画像とは照合できていません。灰色は欠測です。表示範囲は2.56 km四方、上がUTMの北です。地図の線や別の日の写真は加えていません。</p>
+<form method="dialog"><button>閉じる</button></form>
+</dialog>
+<script>
+const data=/*DATA*/null
+const el=id=>document.getElementById(id)
+const stage=el("stage"), canvas=el("map"), ctx=canvas.getContext("2d"), slider=el("move")
+const labels={original:"元画像 10 m", public:"公開版 2.5 m",direct:"1 m 直接推定",strong:"1 m 2段推定"}
+const choices=[el("a"),el("b")].map(panel=>panel.querySelector("select"))
+const images={}
+for(const [key,label] of Object.entries(labels)){
+  const img=images[key]=new Image()
+  img.src=data.layers[key]
+  for(const sel of choices) sel.add(new Option(label,key))
+  const row=el("scores").insertRow()
+  row.insertCell().textContent=key==="original"?"通常の拡大（補間）":label
+  const score=data.metrics?.[key==="original"?"cubic":key]?.mae
+  row.insertCell().textContent=Number.isFinite(score)?score.toFixed(2):"未評価"
+  if(key==="direct") row.dataset.new=""
+}
+data.places.forEach(([name],i)=>el("place").add(new Option(name,i)))
+el("place").add(new Option("全体","all"))
+const free=new Option("地図の中心","free")
+free.disabled=true
+el("place").add(free)
+let [left,right]=["public","direct"], [x,y]=data.places[0].slice(1)
+let W,H,pw,ph,z=1,rows=false,wipe=false,fit=false,loaded=false
+const clamp=(n,l,h)=>Math.min(h,Math.max(n,l))
+function refresh(){
+  const axes=rows?["上","下"]:["左","右"]
+  choices.forEach((sel,i)=>{
+    const key=i?right:left
+    sel.value=key
+    const panel=sel.parentElement
+    panel.toggleAttribute("data-new",["direct","strong"].includes(key))
+    const note={original:"観測を拡大",public:"AI推定",direct:"AI推定・試作",strong:"参考・誤差大"}[key]
+    panel.querySelector("small").textContent=axes[i]+"　｜　"+note
+    sel.setAttribute("aria-label",axes[i]+"の画像")
+  })
+  el("caution").textContent=[left,right].includes("strong")?"2段推定は参考用。元の観測は10 mです。":"元の観測は10 m。細部はAIの推定です。"
+  draw()
+}
+function layout(){
+  W=stage.clientWidth; H=stage.clientHeight
+  rows=!wipe && W<=600 && W<H
+  stage.classList.toggle("rows",rows)
+  const dpr=Math.min(2,window.devicePixelRatio||1)
+  canvas.width=Math.round(W*dpr); canvas.height=Math.round(H*dpr)
+  ctx.setTransform(dpr,0,0,dpr,0,0)
+  pw=wipe||rows?W:Math.floor((W-2)/2)
+  ph=rows?Math.floor((H-2)/2):H
+  refresh()
+}
+function draw(){
+  if(!loaded) return
+  const low=Math.min(pw,ph)/2560
+  z=fit?low:clamp(z,low,6)
+  if(fit) x=y=1280
+  const cap=(v,dim)=>dim/z>=2560?1280:clamp(v,dim/(2*z),2560-dim/(2*z))
+  x=cap(x,pw);y=cap(y,ph)
+  ctx.fillStyle="#263634";ctx.fillRect(0,0,W,H)
+  function pane(key,ox,oy,l,t,w,h){
+    ctx.save()
+    ctx.beginPath();ctx.rect(l,t,w,h);ctx.clip()
+    const a=ox+pw/2,b=oy+ph/2
+    ctx.drawImage(images[key],a-x*z,b-y*z,2560*z,2560*z)
+    if(!wipe&&!fit){
+      ctx.beginPath();ctx.arc(a,b,5,0,Math.PI*2)
+      ctx.fillStyle="#ee7017";ctx.fill();ctx.lineWidth=2;ctx.strokeStyle="white";ctx.stroke()
+    }
+    ctx.restore()
+  }
+  ctx.fillStyle="#fff"
+  if(wipe){
+    const split=22+Number(slider.value)/100*(W-44)
+    pane(left,0,0,0,0,split,H)
+    pane(right,0,0,split,0,W-split,H)
+    ctx.fillRect(split-1,0,2,H)
+  }else{
+    pane(left,0,0,0,0,pw,ph)
+    pane(right,W-pw,H-ph,W-pw,H-ph,pw,ph)
+    if(rows) ctx.fillRect(0,ph,W,H-ph*2)
+    else ctx.fillRect(pw,0,W-pw*2,H)
+  }
+  const scale=[1000,500,200,100,50,20,10].find(n=>n*z<=88)||10
+  el("scale").style.width=(scale*z)+"px"
+  el("metres").textContent=scale+" m"
+  el("plus").disabled=z>=6
+  el("minus").disabled=z<=low+.001
+}
+function place(i){
+  fit=i==="all"
+  if(!fit){[,x,y]=data.places[Number(i)];z=1}
+  el("place").value=i;draw()
+}
+function zoom(f){
+  if(fit) el("place").value="free"
+  fit=false;z*=f;draw()
+}
+function move(dx,dy){
+  fit=false;x+=dx/z;y+=dy/z
+  el("place").value="free";draw()
+}
+choices.forEach((sel,i)=>sel.onchange=()=>{
+  if(i){if(sel.value===left) left=right; right=sel.value}
+  else{if(sel.value===right) right=left; left=sel.value}
+  refresh()
+})
+el("place").onchange=e=>place(e.target.value)
+el("fit").onclick=()=>place("all")
+el("minus").onclick=()=>zoom(1/1.5)
+el("plus").onclick=()=>zoom(1.5)
+el("info").onclick=()=>el("about").showModal()
+slider.oninput=draw
+for(const id of ["pair","wipe"])el(id).onclick=()=>{
+  wipe=id==="wipe";slider.hidden=!wipe
+  el("pair").setAttribute("aria-pressed",String(!wipe))
+  el("wipe").setAttribute("aria-pressed",String(wipe))
+  layout()
+}
+const pointers=new Map()
+const span=()=>{const [a,b]=[...pointers.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
+canvas.onpointerdown=e=>{
+  canvas.setPointerCapture(e.pointerId)
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+}
+canvas.onpointermove=e=>{
+  const last=pointers.get(e.pointerId)
+  if(!last)return
+  const distance=pointers.size===2?span():0
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+  if(distance>0)zoom(span()/distance)
+  else if(pointers.size===1)move(last.x-e.clientX,last.y-e.clientY)
+}
+canvas.onlostpointercapture=e=>pointers.delete(e.pointerId)
+canvas.onwheel=e=>{e.preventDefault();zoom(Math.exp(-clamp(e.deltaY,-150,150)*.0025))}
+canvas.onkeydown=e=>{
+  const d={ArrowLeft:[-45,0],ArrowRight:[45,0],ArrowUp:[0,-45],ArrowDown:[0,45]}[e.key]
+  if(d){e.preventDefault();move(...d)}
+  if(["+","=","-"].includes(e.key))zoom(e.key==="-"?1/1.5:1.5)
+}
+new ResizeObserver(layout).observe(stage)
+Promise.all(Object.values(images).map(i=>i.decode())).then(()=>{
+  loaded=true;layout();el("loading").hidden=true
+}).catch(()=>el("loading").textContent="画像を開けませんでした。別のブラウザで開いてください。")
+</script>
+</body>
+</html>

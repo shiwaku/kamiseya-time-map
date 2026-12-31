@@ -27,7 +27,7 @@
 
 ## 画像と乗算合成
 
-[衛星画像のAI推定](super-resolution.md)は同じ日の加工表示として扱う。通常起動時には選択しない。`#ai` または単独HTMLの `kamiseya-ai.html` で元画像と並べて起動できる。Web版では選択時にPMTilesから表示範囲をHTTP Rangeで読み、単独HTMLでは内蔵したデータの該当範囲を復号する。
+[AI 2.5m](super-resolution.md)と[AI 1mの2方式](one-meter-trial.md)は同じ日の加工表示として扱う。通常起動時には選択しない。元画像との比較は `#ai`、`#ai-direct`、`#ai-two-pass`、1mの直接推定と2段推定の比較は `#ai-1m` で起動する。Web版は選択した方式のPMTilesから表示範囲だけをHTTP Rangeで読み、単独HTMLは内蔵した各データの該当範囲を復号する。
 
 地理院とPLATEAU-Orthoの256 pxのXYZ写真は、同じ表示倍率ならMapLibreのズームに1を加えた番号に相当する。最大ズーム18でPLATEAU-OrthoはZ19を読み込み、地理院の各写真は配信上限のタイルを拡大する。衛星画像はEPSG:3857の矩形を経緯度の四隅で指定する。高倍率の表示は元画像の細部を増やさない。
 

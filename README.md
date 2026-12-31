@@ -6,11 +6,17 @@
 
 [収録データと出典](docs/data.md) · [要件定義](docs/requirements.md) · [設計](docs/design.md) · [検証結果](docs/verification.md)
 
-## 2026年12月22日の衛星画像をAI推定と比べる（ローカル試作）
+## 2026年12月22日の衛星画像をAI推定と比べる
 
-ビルド後に `dist/kamiseya-ai.html` をブラウザで開くと、同じ日の元画像とAI推定が並びます。通常版でも「設定」→「元画像とAI推定を比較」で切り替えられます。「スワイプ」を選ぶと、境界線を動かして輪郭の違いを確認できます。
+**[1mの直接推定と2段推定を並べて見る](https://shiwaku.github.io/kamiseya-time-map/#ai-1m)**。地図の選択欄で片側を2.5mや過去の写真に変更できます。「スワイプ」で境界を動かすと、同じ場所で輪郭の違いが分かります。
 
-元の観測は10 m/画素です。AIで2.5 m間隔に推定し、表示用に約1 m間隔まで補間しました。細かな建物や道は実際と異なる場合があります。[手法・制約と再生成手順](docs/super-resolution.md)
+| 元画像と比較 | 手法 |
+| --- | --- |
+| [AI 2.5m](https://shiwaku.github.io/kamiseya-time-map/#ai) | OpenSRで明暗を推定し、変化を控えめに表示 |
+| [AI 1m 直接](https://shiwaku.github.io/kamiseya-time-map/#ai-direct) | 同日の画像で学習した独自AIで10mから直接推定 |
+| [AI 1m 2段](https://shiwaku.github.io/kamiseya-time-map/#ai-two-pass) | OpenSRの2.5m出力を4m間隔に調整し、もう一度OpenSRで推定 |
+
+元の観測は10m/画素です。2.5mと1mは推定の間隔です。特に2段推定では実在しない線や模様が生じやすいため、建物の有無や道幅は判断できません。手法と検証結果は[2.5m版](docs/super-resolution.md)と[1mの2方式](docs/one-meter-trial.md)をご覧ください。
 
 <details>
 <summary>開発・ビルド</summary>

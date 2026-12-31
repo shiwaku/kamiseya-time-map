@@ -1,4 +1,4 @@
-import { aiId, periods, places, providers, sceneInfo, sources } from './catalog.ts'
+import { aiId, twoPassId, periods, places, providers, sceneInfo, sources } from './catalog.ts'
 import type { Pair } from './model.ts'
 import license from '../node_modules/maplibre-gl/LICENSE.txt?raw'
 import pmLicense from './licenses.txt?raw'
@@ -46,7 +46,9 @@ export function info(read: () => Pair) {
       const label = byId(i ? 'after-side' : 'before-side').textContent + '　' + period.label + ' ｜ ' + period.kind
       const credit = link(period.credit, providers[period.provider].href)
       block.append(text('strong', label), text('p', period.detail), credit)
-      if (period.id === aiId) block.append(document.createElement('br'), link('OpenSR SEN2-SR v1 の仕様と限界', sources.openSR))
+      if (period.id === aiId || period.id === twoPassId) {
+        block.append(document.createElement('br'), link('OpenSR SEN2-SR v1 の仕様と限界', sources.openSR))
+      }
       details.append(block)
     })
     if ((byId('pale') as HTMLInputElement).checked) details.append(link('淡色地図　国土地理院最適化ベクトルタイル（試験公開）', sources.optimal),
