@@ -22,7 +22,7 @@ try {
       assert.ok(await page.locator('#plateau-credit').isVisible())
       assert.ok(!(await page.locator('#failure').isVisible()))
       assert.ok(!(await page.locator('#fatal').isVisible()))
-      const archive = /20261222-ai[^/]*\.pmtiles$/
+      const archive = /20261222-(?:ai|direct|two-pass)[^/]*\.pmtiles$/
       assert.ok(!await page.evaluate(source => performance.getEntriesByType('resource').some(
         entry => new RegExp(source).test(entry.name)),archive.source), 'AI data should be loaded on request')
       await page.route(archive, route => route.fulfill({status:503}))
@@ -66,6 +66,32 @@ try {
         assert.deepEqual(mobile.log.warnings,[])
         console.log(mode+' mobile #ai loaded '+total+' bytes of AI tiles')
       } finally { await mobile.page.close() }
+      const one = await contextFor(browser,{width:390,height:844},true,url+'#ai-1m')
+      try {
+        const p = one.page
+        await p.waitForSelector('#ai-credit')
+        await p.waitForFunction(() => ['direct','two-pass'].every(method =>
+          performance.getEntriesByType('resource').filter(e => e.name.includes('20261222-'+method)).length > 1))
+        await p.waitForTimeout(600)
+        await p.waitForSelector('#loading',{state:'hidden'})
+        const assets = await p.evaluate(() => performance.getEntriesByType('resource')
+          .filter(e => e.name.endsWith('.pmtiles')).map(e => [e.name,e.encodedBodySize]))
+        assert.ok(assets.every(([url]) => !url.includes('20261222-ai')))
+        assert.equal(await p.textContent('#before option:checked'),'AI 1m 直接')
+        assert.equal(await p.textContent('#after option:checked'),'AI 1m 2段')
+        const total = assets.reduce((sum,[,size]) => sum + size, 0)
+        assert.ok(total > 0 && total < 1_000_000)
+        assert.ok(!await p.isVisible('#failure'))
+        await p.goto(url+'#ai-direct')
+        await p.waitForFunction(() => document.querySelector('#before-kind').textContent === '元の衛星画像')
+        assert.equal(await p.textContent('#after option:checked'),'AI 1m 直接')
+        await p.goto(url+'#ai-two-pass')
+        await p.waitForFunction(() => document.querySelector('#after option:checked').textContent === 'AI 1m 2段')
+        assert.deepEqual(one.log.requests,[])
+        assert.deepEqual(one.log.errors,[])
+        assert.deepEqual(one.log.warnings,[])
+        console.log(mode+' mobile #ai-1m loaded '+total+' bytes from the two 1 m archives')
+      } finally { await one.page.close() }
     }finally{
       await server.close()
     }

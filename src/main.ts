@@ -1,4 +1,4 @@
-import { aiId, aiPair, defaultPair, home, places, periods, providers, type Mode, type Point, type Side, type Blend } from './catalog.ts'
+import { aiPair, comparisons, defaultPair, home, isEstimate, observationDate, places, periods, providers, twoPassId, type Mode, type Point, type Side, type Blend } from './catalog.ts'
 import { clamp, distance, inArea, frame, maxZoom, metersPerPixel, minZoom, setPeriod, splitAt, type Pair } from './model.ts'
 import { Comparison } from './renderer.ts'
 import { info } from './info.ts'
@@ -14,9 +14,9 @@ const slider = input('split')
 const modes = [...document.querySelectorAll<HTMLButtonElement>('#modes [data-mode]')]
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
 const place = selector('place')
-const startAI = document.body.hasAttribute('data-compare-ai') || location.hash === '#ai'
+const startAI = comparisons.get(location.hash.slice(1)) ?? (document.body.hasAttribute('data-compare-ai') ? aiPair : undefined)
 const aiZoom = periods[aiPair[1]].max - 1 // 256 px XYZ tiles on a 512 px MapLibre grid
-let pair: Pair = startAI ? aiPair : defaultPair
+let pair: Pair = startAI ?? defaultPair
 let mode: Mode = 'sync'
 let lastComparison: 'sync' | 'compare' = 'sync'
 let comparison: Comparison
@@ -55,19 +55,23 @@ function updateLabels() {
     const period = periods[index]
     const source = providers[period.provider].name
     selector(side).setAttribute('aria-label', which + 'の比較画像')
-    selector(side).title = source + ' ｜ ' + period.label
+    const estimate = isEstimate(period.id)
+    const name = source + ' ' + (estimate ? observationDate + ' ' : '') + period.label
+    selector(side).title = name
     const canvas = comparison?.views[side].map.getCanvas()
-    if (canvas) canvas.setAttribute('aria-label', (mode === 'sync' ? which + 'の地図 ' : '上瀬谷の地図 ') + source + ' ' + period.label)
+    if (canvas) canvas.setAttribute('aria-label', (mode === 'sync' ? which + 'の地図 ' : '上瀬谷の地図 ') + name)
     modes.find(b => b.dataset.mode === side)!.textContent = which + 'だけ'
     selector(side).value = String(index)
-    el(side + '-label').toggleAttribute('data-ai', period.id === aiId)
-    el(side + '-kind').textContent = period.provider === 'plateau' ? source :
-      period.id === 'sentinel' && pair.includes(aiPair[1]) ? '元の衛星画像' : period.kind
+    el(side + '-label').toggleAttribute('data-ai', estimate)
+    el(side + '-kind').textContent = estimate ? observationDate : period.provider === 'plateau' ? source :
+      period.id === 'sentinel' && pair.some(i => isEstimate(periods[i].id)) ? '元の衛星画像' : period.kind
   }
   const active = mode === 'compare' || mode === 'sync' ? pair : [pair[mode === 'before' ? 0 : 1]]
   const visible = active.map(i => periods[i].provider)
   el('sat-credit').hidden = !visible.includes('sentinel')
-  el('ai-credit').hidden = !active.includes(aiPair[1])
+  el('ai-credit').hidden = !active.some(i => isEstimate(periods[i].id))
+  el('ai-credit').textContent = active.some(i => periods[i].id === twoPassId)
+    ? 'AI推定・観測は10m。2段推定の細部は参考用' : 'AI推定・元の観測は10m'
   el('plateau-credit').hidden = !visible.includes('plateau')
   el('optimal-credit').hidden = !input('pale').checked
   // PLATEAU-Ortho also contains nationwide GSI imagery.
@@ -295,7 +299,7 @@ function initControls() {
     select.onkeydown = select.onblur = () => select.removeAttribute('data-pointer')
     let group: HTMLOptGroupElement | undefined
     for (const [i, p] of periods.entries()) {
-      const provider = providers[p.provider].name
+      const provider = providers[p.provider].name + (p.provider === 'sentinel' ? '（' + observationDate + '）' : '')
       if (group?.label !== provider) {
         group = document.createElement('optgroup')
         group.label = provider
@@ -328,12 +332,12 @@ function initControls() {
   selectPlace(0)
   place.onchange = () => goTo(Number(place.value))
   btn('home').onclick = () => goTo(0)
-  btn('compare-ai').onclick = () => {
+  function compareImages(next: Pair) {
     if (!comparison) return
     panel()
     notice()
     comparison.stop()
-    pair = aiPair
+    pair = next
     mode = lastComparison = 'sync'
     overview = false
     display()
@@ -341,6 +345,11 @@ function initControls() {
     btn('settings-open').focus({ preventScroll: true })
     update()
   }
+  for (const [key, next] of comparisons) btn('compare-' + key).onclick = () => compareImages(next)
+  window.addEventListener('hashchange', () => {
+    const next = comparisons.get(location.hash.slice(1))
+    if (next) compareImages(next)
+  })
   btn('retry').onclick = () => display(true)
   btn('locate').onclick = locate
   btn('dismiss').onclick = () => notice()

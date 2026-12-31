@@ -1,6 +1,8 @@
 import { FetchSource, PMTiles, type Source } from 'pmtiles'
 import aiURL from './data/20261222-ai.pmtiles?url'
-import { overlay } from './catalog.ts'
+import directURL from './data/20261222-direct.pmtiles?url'
+import twoPassURL from './data/20261222-two-pass.pmtiles?url'
+import { aiId, directId, twoPassId, overlay } from './catalog.ts'
 
 // Bound every Range read, including the archive header and directory.
 class TimedSource extends FetchSource {
@@ -21,10 +23,10 @@ class TimedSource extends FetchSource {
 
 // The standalone HTML embeds the archive. Decode just the requested part
 // (four base64 characters represent three bytes), including unaligned reads.
-function embeddedTiles(url: string): Source {
+function embeddedTiles(url: string, key: string): Source {
   const base = url.indexOf(',') + 1
   return {
-    getKey: () => '20261222-ai.pmtiles',
+    getKey: () => key,
     async getBytes(offset, length) {
       const first = base + Math.floor(offset / 3) * 4
       const end = base + Math.ceil((offset + length) / 3) * 4
@@ -35,7 +37,11 @@ function embeddedTiles(url: string): Source {
 }
 
 export function aiTiles() {
-  return new PMTiles(aiURL.startsWith('data:') ? embeddedTiles(aiURL) : new TimedSource(aiURL))
+  const archives = new Map<string, PMTiles>()
+  for (const [id, url] of [[aiId, aiURL], [directId, directURL], [twoPassId, twoPassURL]]) {
+    archives.set(id, new PMTiles(url.startsWith('data:') ? embeddedTiles(url, id) : new TimedSource(url)))
+  }
+  return archives
 }
 
 // One directory and tile request for the two views. MapLibre transfers the returned

@@ -5,7 +5,7 @@ import { withPale, paleLayers } from './pale.ts'
 import { aiTiles, OptimalTiles } from './tiles.ts'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import satellite from './data/20261222.webp?url'
-import { type Point, type Side, type Blend, type Period, sceneInfo, periods, overlay, home, navigation, aiId } from './catalog.ts'
+import { type Point, type Side, type Blend, type Period, sceneInfo, periods, overlay, home, navigation, isEstimate } from './catalog.ts'
 import { type Pair, frame, tileURL, tileAt, minZoom, maxZoom, clamp } from './model.ts'
 
 maplibregl.setWorkerUrl(worker)
@@ -22,7 +22,7 @@ const blank = { type: 'background' as const, id: 'blank', paint: { 'background-c
 function source(p: Source): RasterSourceSpecification {
   return {
     type: 'raster', tileSize: 256, minzoom: p.min, maxzoom: p.max,
-    ...(p.id === aiId ? { bounds: [w, s, e, n] as [number, number, number, number] } : {}),
+    ...(isEstimate(p.id) ? { bounds: [w, s, e, n] as [number, number, number, number] } : {}),
     tiles: ['kamiseya://' + p.id + '/{z}/{x}/{y}'],
   }
 }
@@ -112,8 +112,8 @@ export class Comparison {
       abort.signal.addEventListener('abort', cancel, { once: true })
       let missing = false
       try {
-        if (id === aiId) {
-          const tile = await this.estimates.getZxy(z, x, y, controller.signal)
+        if (isEstimate(id)) {
+          const tile = await this.estimates.get(id)?.getZxy(z, x, y, controller.signal)
           if (!tile) throw new Error('Missing AI tile')
           const data = await decode(new Blob([tile.data], { type: 'image/webp' }))
           this.failures.delete(url)
