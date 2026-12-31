@@ -8,8 +8,8 @@
   <meta name="referrer" content="no-referrer">
   <link rel="icon" type="image/svg+xml" href="./assets/mark-BXnPMNXJ.svg">
   <title>上瀬谷 今昔マップ ｜ 横浜</title>
-  <script type="module" crossorigin src="./assets/index-DmgPwMkk.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-FpG2XvWv.css">
+  <script type="module" crossorigin src="./assets/index-CcX1nV7D.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-yzHjv4R0.css">
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -88,8 +88,14 @@
       <p>国土地理院の最適化ベクトルタイルから道路・建物・地名などを描きます。写真とは時期が異なります。</p>
       <section class="ai-controls" aria-labelledby="ai-title">
         <h3 id="ai-title">2026年12月22日の衛星画像</h3>
-        <p>10 mごとの観測に、AIで推定した明暗を控えめに加えました。細かな道や建物の形は実際と異なる場合があります。</p>
-        <button id="compare-ai">元画像とAI推定を比較</button>
+        <p>元の観測は10mです。2.5mと1mは推定の間隔です。特に2段推定では実在しない線や模様が現れることがあります。</p>
+        <h4 id="ai-choices">元画像とAI推定を比較</h4>
+        <div class="ai-choices" role="group" aria-labelledby="ai-choices">
+          <button id="compare-ai"><b>2.5m</b>OpenSR</button>
+          <button id="compare-ai-direct"><b>1m</b>直接推定</button>
+          <button id="compare-ai-two-pass"><b>1m</b>2段推定</button>
+        </div>
+        <button id="compare-ai-1m">1mの直接推定と2段推定を比較</button>
       </section>
     </section>
     <div id="zoom" class="panel" role="group" aria-label="拡大と縮小">
@@ -125,7 +131,7 @@
       <h3>同じ場所を比べる</h3>
       <p>「同期2画面」では、どちらの地図を動かしてもオレンジの点が同じ場所を示します。縦長の画面では上下に並びます。日付を押して時期を選べます。同じ時期を指定すると写真を入れ替えます。</p>
       <p>「スワイプ」では白い丸を左右に動かすと写真の境目だけが動きます。「設定」で淡色地図を重ねると、道路などを両方の写真に乗算で合成できます。地名は合成後に描きます。</p>
-      <p>「設定」から「元画像とAI推定を比較」を選ぶと、2026年12月22日の同じ場所を拡大して比べられます。AIが描いた細かな道や建物は実在しない場合があります。薄い灰色は推定から除いた欠測部分です。</p>
+      <p>「設定」で2.5m、1m直接推定、1m 2段推定を選ぶと、2026年12月22日の元画像と比べられます。上の選択欄でAI画像同士も比較できます。細部の正確さは未確認です。薄い灰色は推定から除いた欠測部分です。</p>
       <p>建物の傾きや元写真の位置ずれがあり、境界や距離の測量には使えません。斜線は表示できない範囲です。過去の細部は2019年度の空中写真やPLATEAU-Orthoで確認できます。</p>
       <p>キーボードでは Tab で操作を移し、比較線や地図は矢印キーで移動できます。Esc で開いた画面を閉じます。</p>
       <h3>現在地とプライバシー</h3>
