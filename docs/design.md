@@ -18,7 +18,7 @@
 
 ## 構成
 
-1. `src/catalog.ts` が比較資料8種類、全体と5地点、提供元別の出典を定義する。座標は経度、緯度の順とする。閲覧制限の矩形は旧施設の境界を表さない。
+1. `src/catalog.ts` が比較資料8種類と衛星画像のAI推定表示、全体と5地点、提供元別の出典を定義する。座標は経度、緯度の順とする。閲覧制限の矩形は旧施設の境界を表さない。
 2. `src/model.ts` が表示時期、縮尺、画面寸法、タイル番号を算出する。同じ大きさの2枚の地図を整数CSSピクセルで確保し、奇数サイズの差は2〜3 pxの境目に吸収する。
 3. `src/renderer.ts` は [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js/releases/tag/v6.18.0) の地図を2枚作る。`move` で移動元の中心・ズーム・余白をもう一方に渡し、同期中は逆方向への再通知を抑える。回転と傾斜を固定する。[公式の同期例](https://maplibre.org/maplibre-gl-js/docs/examples/sync-movement-of-multiple-maps/)も参照。
 4. スワイプでは2枚を同寸で重ねて上の地図にCSSのクリップを適用する。地図自体の入力は下側の地図のみが受け取る。つまみにはポインターキャプチャとキーボード操作用のスライダーを使用する。[比較プラグイン](https://github.com/maplibre/maplibre-gl-compare)は不要。
@@ -26,6 +26,8 @@
 6. `src/info.ts` は選択資料、出典、注意点を構成する。アプリの状態はメモリ内で保持する。
 
 ## 画像と乗算合成
+
+[衛星画像のAI推定](super-resolution.md)は同じ日の加工表示として扱う。通常起動時には選択しない。`#ai` または単独HTMLの `kamiseya-ai.html` で元画像と並べて起動できる。Web版では選択時にPMTilesから表示範囲をHTTP Rangeで読み、単独HTMLでは内蔵したデータの該当範囲を復号する。
 
 地理院とPLATEAU-Orthoの256 pxのXYZ写真は、同じ表示倍率ならMapLibreのズームに1を加えた番号に相当する。最大ズーム18でPLATEAU-OrthoはZ19を読み込み、地理院の各写真は配信上限のタイルを拡大する。衛星画像はEPSG:3857の矩形を経緯度の四隅で指定する。高倍率の表示は元画像の細部を増やさない。
 
